@@ -1,7 +1,7 @@
 ---
 title: "Model-Based Outlier Detection Report"
 author: "Contact:<a href = 'https://github.com/Breeding-Analytics/bioflow' target = '_blank'>Breeding Analytics Team, OneCGIAR</a> breedinganalytics@cgiar.org"
-date: "November 10, 2026"  
+date: "December 18, 2026"  
 output: html_document
 params:
   toDownload: TRUE
@@ -27,14 +27,7 @@ The following table shows the modifications that have been saved in your analysi
 <div class="form-group shiny-input-container">
 <label class="control-label" id="qaStaApp_1-traitQa-label" for="qaStaApp_1-traitQa">Trait to visualize:</label>
 <div>
-<select id="qaStaApp_1-traitQa" class="shiny-input-select"><option value="GY" selected>GY</option>
-<option value="DTF">DTF</option>
-<option value="DTM">DTM</option>
-<option value="PH">PH</option>
-<option value="TKW">TKW</option>
-<option value="NDVI">NDVI</option>
-<option value="RUST">RUST</option>
-<option value="FHB">FHB</option></select>
+<select id="qaStaApp_1-traitQa" class="shiny-input-select"><option value="GY_MOI15_5_CMP_THA" selected>GY_MOI15_5_CMP_THA</option></select>
 <script type="application/json" data-for="qaStaApp_1-traitQa" data-nonempty="">{"plugins":["selectize-plugin-a11y"]}</script>
 </div>
 </div>
@@ -42,7 +35,7 @@ The following table shows the modifications that have been saved in your analysi
 </div>
 </div><!--/html_preserve-->
 
-<!--html_preserve--><div class="datatables html-widget html-widget-output shiny-report-size html-fill-item" id="qaStaApp_1-outb63740e17a3ececc" style="width:100%;height:auto;"></div><!--/html_preserve-->
+<!--html_preserve--><div class="datatables html-widget html-widget-output shiny-report-size html-fill-item" id="qaStaApp_1-out96277c478058d9be" style="width:100%;height:auto;"></div><!--/html_preserve-->
 
 <p>&nbsp;</p>
 
@@ -55,14 +48,7 @@ After remove the outlier in te step before, you can see in the plots the final b
 <div class="form-group shiny-input-container">
 <label class="control-label" id="qaStaApp_1-traitQaResP-label" for="qaStaApp_1-traitQaResP">Trait to visualize:</label>
 <div>
-<select id="qaStaApp_1-traitQaResP" class="shiny-input-select"><option value="GY" selected>GY</option>
-<option value="DTF">DTF</option>
-<option value="DTM">DTM</option>
-<option value="PH">PH</option>
-<option value="TKW">TKW</option>
-<option value="NDVI">NDVI</option>
-<option value="RUST">RUST</option>
-<option value="FHB">FHB</option></select>
+<select id="qaStaApp_1-traitQaResP" class="shiny-input-select"><option value="GY_MOI15_5_CMP_THA" selected>GY_MOI15_5_CMP_THA</option></select>
 <script type="application/json" data-for="qaStaApp_1-traitQaResP" data-nonempty="">{"plugins":["selectize-plugin-a11y"]}</script>
 </div>
 </div>
@@ -72,23 +58,14 @@ After remove the outlier in te step before, you can see in the plots the final b
 </div>
 <div>
 <div class="form-group shiny-input-container">
-<label class="control-label" id="qaStaApp_1-envQaResP-label" for="qaStaApp_1-envQaResP">Environment to vizualize:</label>
+<label class="control-label" id="qaStaApp_1-envQaResP-label" for="qaStaApp_1-envQaResP">Environment to visualize:</label>
 <div>
-<select id="qaStaApp_1-envQaResP" class="shiny-input-select"><option value="env2022_Ethiopia" selected>env2022_Ethiopia</option>
-<option value="env2022_India">env2022_India</option>
-<option value="env2022_Nepal">env2022_Nepal</option>
-<option value="env2022_Obregon">env2022_Obregon</option>
-<option value="env2022_Toluca">env2022_Toluca</option>
-<option value="env2023_Ethiopia">env2023_Ethiopia</option>
-<option value="env2023_India">env2023_India</option>
-<option value="env2023_Nepal">env2023_Nepal</option>
-<option value="env2023_Obregon">env2023_Obregon</option>
-<option value="env2023_Toluca">env2023_Toluca</option>
-<option value="env2024_Ethiopia">env2024_Ethiopia</option>
-<option value="env2024_India">env2024_India</option>
-<option value="env2024_Nepal">env2024_Nepal</option>
-<option value="env2024_Obregon">env2024_Obregon</option>
-<option value="env2024_Toluca">env2024_Toluca</option></select>
+<select id="qaStaApp_1-envQaResP" class="shiny-input-select"><option value="envAguaFriaPuebla2023" selected>envAguaFriaPuebla2023</option>
+<option value="envAguaFriaPuebla2025">envAguaFriaPuebla2025</option>
+<option value="envCualiacanSinaloaFundacionProduceSinaloaAC">envCualiacanSinaloaFundacionProduceSinaloaAC</option>
+<option value="envLosMochisAhomeSinaloa">envLosMochisAhomeSinaloa</option>
+<option value="envPuertoVallartaJalisco">envPuertoVallartaJalisco</option>
+<option value="envSanJuandeAbajoNayarit">envSanJuandeAbajoNayarit</option></select>
 <script type="application/json" data-for="qaStaApp_1-envQaResP" data-nonempty="">{"plugins":["selectize-plugin-a11y"]}</script>
 </div>
 </div>
@@ -98,8 +75,25 @@ After remove the outlier in te step before, you can see in the plots the final b
 
 <div style = "width:auto; height:900px; overflow:auto">
 
-<!--html_preserve--><div class="plotly html-widget html-widget-output shiny-report-size shiny-report-theme html-fill-item" id="qaStaApp_1-out4602f3ce090623a2" style="width:100%;height:400px;"></div><!--/html_preserve-->
+<!--html_preserve--><div class="plotly html-widget html-widget-output shiny-report-size shiny-report-theme html-fill-item" id="qaStaApp_1-out8483671d2456de34" style="width:100%;height:400px;"></div><!--/html_preserve-->
 </div>
+
+<p>&nbsp;</p>
+
+### Variogram of the final residuals
+
+Sample variogram of the residuals of the final model (after removing the tagged outliers) over the field coordinates (row/col). The residuals are the ones used for the outlier tests, i.e. after removing the design effects and, when the AR1(row) x AR1(col) residual was fitted, the part of each residual predicted by its neighbours. A flat surface means that no spatial pattern is left; a surface that keeps increasing with the distance indicates a field trend that the model did not capture.
+
+<!--html_preserve--><div class="plotly html-widget html-widget-output shiny-report-size shiny-report-theme html-fill-item" id="qaStaApp_1-outebc5ca50d30c0ed2" style="width:100%;height:400px;"></div><!--/html_preserve-->
+
+<p>&nbsp;</p>
+
+### Covariates in the single occurrence analysis
+
+Each covariate is tested in every occurrence with a Wald test in the genotype-fixed model and kept only when its p-value is below the threshold. Covariates should not be affected by the genotype (e.g. stand count); correcting for traits that depend on the genotype removes part of the genetic signal.
+
+
+No covariates were fitted in the single occurrence analysis.
 
 <p>&nbsp;</p>
 
@@ -107,7 +101,7 @@ After remove the outlier in te step before, you can see in the plots the final b
 
 The following table shows a summary about a percent of outliers found it.
 
-<!--html_preserve--><div class="datatables html-widget html-widget-output shiny-report-size html-fill-item" id="qaStaApp_1-out89e3b50d8d48eb1c" style="width:100%;height:auto;"></div><!--/html_preserve-->
+<!--html_preserve--><div class="datatables html-widget html-widget-output shiny-report-size html-fill-item" id="qaStaApp_1-outd8e43f850b07107f" style="width:100%;height:auto;"></div><!--/html_preserve-->
 
 <p>&nbsp;</p>
 

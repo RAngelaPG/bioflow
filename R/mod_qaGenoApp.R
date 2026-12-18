@@ -24,11 +24,11 @@ mod_qaGenoApp_ui <- function(id) {
                                                    p(strong("Threshold for missing data in markers.-")," this sets a threshold for how much missing data in a marker is allowed. Any marker which does not meet the threshold will be marked as a column to be removed in posterior analyses. Value between 0 and 1."),
                                                    p(strong("Threshold for missing data in individuals.-"),"  this sets a threshold for how much missing data in an individual is allowed. Any individual which does not meet the threshold will be marked as a row to be removed in posterior analyses. Value between 0 and 1."),
                                                    p(strong("Minor allele frequency.-")," this sets a threshold for what is the minimum allele frequency allowed in the dataset. If value does not meet the threshold it will be marked as a column to be removed in posterior analyses. Value between 0 and 1."),
-                                                   p(strong("Threshold for heterozygosity in markers.-")," this sets a threshold for what is the level of heterozygosity allowed in the markers. If value does not meet the threshold it will be marked as a column to be removed in posterior analyses. Value between 0 and 1. For example, a line dataset should not have markers with high heterozigosity."),
+                                                   p(strong("Threshold for heterozygosity in markers.-")," this sets a threshold for what is the level of heterozygosity allowed in the markers. If value does not meet the threshold it will be marked as a column to be removed in posterior analyses. Value between 0 and 1. For example, a line dataset should not have markers with high heterozygosity."),
                                                    p(strong("Threshold for inbreeding in markers.-")," this sets a threshold for what is the level of inbreeding allowed in the markers. If value does not meet the threshold it will be marked as a column to be removed in posterior analyses. Value between 0 and 1."),
                                                    p(strong("Additional settings:")),
                                                    p(strong("Imputation method.-")," method to impute missing cells. Median is the only method currently available."),
-                                                   p(strong("Ploidy.-")," number of chromosome copies. This value is important to compute some of the paramters. Default is 2 or diploid."),
+                                                   p(strong("Ploidy.-")," number of chromosome copies. This value is important to compute some of the parameters. Default is 2 or diploid."),
                                                    h2(strong("References")),
                                                    p("Tukey, J. W. (1977). Exploratory Data Analysis. Section 2C."),
                                                    p("Velleman, P. F. and Hoaglin, D. C. (1981). Applications, Basics and Computing of Exploratory Data Analysis. Duxbury Press."),
@@ -329,7 +329,7 @@ mod_qaGenoApp_server <- function(id, data) {
       # Validate the new value (example: age must be between 18 and 65)
       if (newValue %% 1 == 0) {
         # Show validation error
-        output$filt_seq_error <- renderText("Invalid treshold. Must be between [0-1]")
+        output$filt_seq_error <- renderText("Invalid threshold. Must be between [0-1]")
         # Revert change by resetting the table
         DT::replaceData(proxy_seq_tab, geno_qa_data$filt_seq, resetPaging = FALSE)
       } else {
@@ -459,7 +459,7 @@ mod_qaGenoApp_server <- function(id, data) {
       req(input$filt_tresh)
 
       if (input$filt_tresh <= 0 || input$filt_tresh %% 1 == 0) {
-        output$filt_seq_error <- renderText("Threshold needs to be greather than zero and decimal")
+        output$filt_seq_error <- renderText("Threshold needs to be greater than zero and decimal")
       } else {
         added_row <- data.frame(
           Parameter = isolate(input$filt_param),
@@ -912,7 +912,7 @@ mod_qaGenoApp_server <- function(id, data) {
     })
 
     get_filtering_sequence <- function(filt_seq_df) {
-      print("is getting the indicated filterting seq")
+      print("is getting the indicated filtering seq")
       if (!is.data.frame(filt_seq_df)) {
         cli::cli_abort("`filt_seq_df` is not a data.frame object is: {class(filt_seq_df)}")
       }

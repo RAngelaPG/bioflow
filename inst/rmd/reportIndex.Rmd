@@ -352,7 +352,7 @@ if (is.null(result)){
               ggplot2::ylab("Frequency") +
               ggplot2::geom_rug(sides="t", length = ggplot2::unit(0.3, "cm")) 
             
-            print(htmltools::tagList(plotly::ggplotly(p) %>% layout(xaxis = list(tickangle =-45),autosize = T, height = 400)))
+            print(htmltools::tagList(plotly::ggplotly(p) %>% plotly::layout(xaxis = list(tickangle =-45),autosize = T, height = 400)))
           }else{
             p <- ggplot2::ggplot(mydata[which(mydata$trait == iTrait),], ggplot2::aes(x=predictedValue, color=selected, fill = selected)) +
               ggplot2::geom_histogram() +
@@ -360,7 +360,7 @@ if (is.null(result)){
               ggplot2::geom_rug(sides="t", length = ggplot2::unit(0.3, "cm")) +
               ggplot2::facet_wrap(~entryType, ncol=2, scales = "free") + ggplot2::theme(panel.spacing = unit(1, 'lines'))
             
-            print(htmltools::tagList(plotly::ggplotly(p) %>% layout(xaxis = list(tickangle =-45),autosize = T, 
+            print(htmltools::tagList(plotly::ggplotly(p) %>% plotly::layout(xaxis = list(tickangle =-45),autosize = T, 
                                                                     height = ceiling(length(unique(mydata[which(mydata$trait == iTrait), 
                                                                                                    "entryType"]))/2)*400)))
           }
@@ -389,7 +389,7 @@ if (is.null(result)){
         ggplot2::facet_wrap(~entryType, ncol=2, scales = "free")
         
         # p
-        plotly::ggplotly(p) %>% layout(xaxis = list(tickangle =-45),autosize = T, 
+        plotly::ggplotly(p) %>% plotly::layout(xaxis = list(tickangle =-45),autosize = T, 
                                        height = ceiling(length(unique(mydata[which(mydata$trait == input$perTrait),"entryType"]))/2)*400)
       } else{
         p <- ggplot2::ggplot(mydata[which( mydata$trait == input$perTrait),], ggplot2::aes(x=predictedValue, color=selected, fill = selected)) +
@@ -398,7 +398,7 @@ if (is.null(result)){
         ggplot2::geom_rug(sides="t", length = ggplot2::unit(0.3, "cm"))
         
         # p
-        plotly::ggplotly(p) %>% layout(xaxis = list(tickangle =-45),autosize = T, height = 400)
+        plotly::ggplotly(p) %>% plotly::layout(xaxis = list(tickangle =-45),autosize = T, height = 400)
       }
 
       

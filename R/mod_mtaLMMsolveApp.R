@@ -39,7 +39,7 @@ mod_mtaLMMsolveApp_ui <- function(id) {
                                     column(width = 6,
                                            h2(strong("Details")),
                                            p("The core algorithm of the genetic evaluation using the two-step approach is the multi occurrence analysis.
-                                          This option aims to model breeding values across environments using the results from the single trial (weighted by the standard errors)
+                                          This option aims to model breeding values across environments using the results from the single occurrence analysis (SOA, weighted by the standard errors)
                               analysis and optionally a relationship matrix between levels of the random effects. This module allows the flexibility to build your own customized module by specifying the
                               random effects and any relationship . In addition, the most popular GxE models can be selected with a single click to help the user understand how a
                               specific model could be specified.
@@ -49,10 +49,10 @@ mod_mtaLMMsolveApp_ui <- function(id) {
                                            p(strong("Fixed effects.-")," Variables to be fitted as fixed effects. If more than one term is selected the term is assumed to be an interaction."),
                                            p(strong("Random effects.-")," Variables to be fitted as random effects. If more than one term is selected the term is assumed to be an interaction."),
                                            p(strong("Additional settings:")),
-                                           p(strong("H2(lower bound).-")," Value of H2 to be used to remove trials with low heritability."),
-                                           p(strong("H2(upper bound).-"),"  Value of H2 to be used to remove trials with too high heritability."),
-                                           p(strong("mean(lower bound).-")," Value of trait mean to be used to remove trials with low means"),
-                                           p(strong("mean(upper bound).-"),"  Value of trait mean to be used to remove trials with too high means"),
+                                           p(strong("H2(lower bound).-")," Value of H2 to be used to remove occurrences with low heritability."),
+                                           p(strong("H2(upper bound).-"),"  Value of H2 to be used to remove occurrences with too high heritability."),
+                                           p(strong("mean(lower bound).-")," Value of trait mean to be used to remove occurrences with low means"),
+                                           p(strong("mean(upper bound).-"),"  Value of trait mean to be used to remove occurrences with too high means"),
                                            p(strong("Number of iterations.-")," Maximum number of restricted maximum likelihood iterations to be run for each trait."),
                                            p(strong("Use weights.-")," a TRUE/FALSE statement indicating if the analysis should be weighted using the standard errors from the single occurrence analysis. The default is TRUE and should not be modified unless you know what you are doing."),
                                            p(strong("nPC.-")," Number of principal components for the big models. If the value is equal to 0 the kernel is used as is (full relationship matrix). Otherwise a principal component model is run according to Odegard et al. (2019)."),
@@ -199,9 +199,9 @@ mod_mtaLMMsolveApp_ui <- function(id) {
                                                                     radioTooltip(id = ns("radio"), choice = "cs_model", title = "The compound symmetry model assumes that there is a main effect driving the performance of the genotypes but also specific deviations in each environment. The assumption is that all environments have the same genetic variance and all pairs of environments have the same genetic covariance.", placement = "right", trigger = "hover"),
                                                                     radioTooltip(id = ns("radio"), choice = "fw_model", title = "The Finlay-Wilkinson model assumes that there is a main effect driving the performance of the genotypes but also specific deviations in each environment. The assumption is that all environments have the same genetic variance and deviations are with respect to an environmental covariate which can be the trait means at different environments or any other covariate.", placement = "right", trigger = "hover"),
                                                                     radioTooltip(id = ns("radio"), choice = "dg_model", title = "The diagonal model assumes that there is a different genetic variance at each environment and that genetic covariance between environments is zero. This relaxes he assumption of the main effect model and ignores a main effect.", placement = "right", trigger = "hover"),
-                                                                    radioTooltip(id = ns("radio"), choice = "mndg_model", title = "The diagonal plus main effect model assumes that there is a main effect for genotypes but at the same time each enviroment causes the expression of environment specific genetic variance. The covariance between genotype effects between environments is assumed to be the same.", placement = "right", trigger = "hover"),
-                                                                    radioTooltip(id = ns("radio"), choice = "ad_model", title = "This model includes additve and dominance random effects for the designation. Only use in order to run GPCP in the mate optimization module", placement = "right", trigger = "hover"),
-                                                                    radioTooltip(id = ns("radio"), choice = "sca_model", title = "This model includes STA random effects for the designation and GCA random effects for mother and father. Requires pedigree information to map each designation to their respective mother and father", placement = "right", trigger = "hover"),
+                                                                    radioTooltip(id = ns("radio"), choice = "mndg_model", title = "The diagonal plus main effect model assumes that there is a main effect for genotypes but at the same time each environment causes the expression of environment specific genetic variance. The covariance between genotype effects between environments is assumed to be the same.", placement = "right", trigger = "hover"),
+                                                                    radioTooltip(id = ns("radio"), choice = "ad_model", title = "This model includes additive and dominance random effects for the designation. Only use in order to run GPCP in the mate optimization module", placement = "right", trigger = "hover"),
+                                                                    radioTooltip(id = ns("radio"), choice = "sca_model", title = "This model includes SCA random effects for the designation and GCA random effects for mother and father. Requires pedigree information to map each designation to their respective mother and father", placement = "right", trigger = "hover"),
                                                                     radioTooltip(id = ns("radio"), choice = "gca_model", title = "This model includes GCA random effects for mother and father.Requires pedigree information to map each designation to their respective mother and father", placement = "right", trigger = "hover")
                                                              ),
                                                              column(width=4,
@@ -229,7 +229,7 @@ mod_mtaLMMsolveApp_ui <- function(id) {
                                                                     radioTooltip(id = ns("radioModel"), choice = "genoAD_model", title = "The GTGV model assumes that genetic markers coded both as additive and dominance effects should be used to calculate the covariance between levels of designation. The resulting BLUPs are considered genomic estimated total genetic values (GTGV).", placement = "right", trigger = "hover"),
                                                                     radioTooltip(id = ns("radioModel"), choice = "pedigree_model", title = "The EBV model assumes that the pedigree should be used to calculate the covariance between levels of designation. The resulting BLUPs are the so-called estimated breeding values (EBV).", placement = "right", trigger = "hover"),
                                                                     radioTooltip(id = ns("radioModel"), choice = "geno_model", title = "The GEBV model assumes that genetic markers should be used to calculate the covariance between levels of designation. The resulting BLUPs are considered genomic estimated breeding values (GEBV).", placement = "right", trigger = "hover"),
-                                                                    radioTooltip(id = ns("radioModel"), choice = "noneSCA_model", title = "The STA/GCA model assumes that there is no known covariance between the levels of designation, mother and father", placement = "right", trigger = "hover"),
+                                                                    radioTooltip(id = ns("radioModel"), choice = "noneSCA_model", title = "The SCA/GCA model assumes that there is no known covariance between the levels of designation, mother and father", placement = "right", trigger = "hover"),
                                                                     radioTooltip(id = ns("radioModel"), choice = "noneGCA_model", title = "The GCA model assumes that there is no known covariance between the levels of mother and father", placement = "right", trigger = "hover"),
                                                                     radioTooltip(id = ns("radioModel"), choice = "genoSCA_model", title = "The gSCA/gGCA model assumes that genetic markers should be used to calculate the covariance between levels of designation, mother and father", placement = "right", trigger = "hover"),
                                                                     radioTooltip(id = ns("radioModel"), choice = "genoGCA_model", title = "The gGCA model assumes that genetic markers should be used to calculate the covariance between levels of mother and father.", placement = "right", trigger = "hover")
@@ -298,7 +298,7 @@ mod_mtaLMMsolveApp_ui <- function(id) {
                                                                              column(width = 9, shiny::plotOutput(ns("plotPredictionsConnectivity")) ),
                                                                    ),
                                                                    tags$span(id = ns('holder5'),
-                                                                             column(width=12, p(span("Genotypic correlation between environments based on sta.", style="color:black")) ),
+                                                                             column(width=12, p(span("Genotypic correlation between environments based on the SOA.", style="color:black")) ),
                                                                              column(width=3,
                                                                                     selectInput(ns("traitCor"), "Trait to visualize", choices = NULL, multiple = FALSE),
                                                                                     checkboxGroupInput(ns("checkboxTextCor"), label = "", choices = list("Add correlation labels?" = TRUE), selected = FALSE),
@@ -389,13 +389,13 @@ mod_mtaLMMsolveApp_ui <- function(id) {
                                                                                         tags$i(
                                                                                           class = "glyphicon glyphicon-info-sign",
                                                                                           style = "color:#000000",
-                                                                                          title = "A TRUE/FALSE value in case you want to avoid using the weights in the two stage analysis (not recommended). The weights are used to account for the differential error variance in each trial."
+                                                                                          title = "A TRUE/FALSE value in case you want to avoid using the weights in the two stage analysis (not recommended). The weights are used to account for the differential error variance in each occurrence."
                                                                                         )
                                                                                       ),
                                                                                       choices = list(TRUE,FALSE), selected = TRUE, multiple=FALSE),
                                                                           selectInput(ns("estHybrids"),
                                                                                       label = tags$span(
-                                                                                        "Estimate hybrid ganotypes from parents?",
+                                                                                        "Estimate hybrid genotypes from parents?",
                                                                                         tags$i(
                                                                                           class = "glyphicon glyphicon-info-sign",
                                                                                           style = "color:#000000",
@@ -457,6 +457,10 @@ mod_mtaLMMsolveApp_ui <- function(id) {
                                                br(),
                                                actionButton(ns("renderReportMta"), "Download dashboard", icon = icon("download")),
                                                downloadButton(ns("downloadReportMta"), "Download dashboard", style = "visibility:hidden;"),
+                                               actionButton(ns("renderReportMtaAnon"), "Download Report for Service Portal", icon = icon("user-secret"),
+                                                            title = "Designation, mother, father and gid are replaced by generic codes (G0001, P0001, ...) so the report can be shared confidentially."),
+                                               downloadButton(ns("downloadReportMtaAnon"), "Download anonymized dashboard", style = "visibility:hidden;"),
+                                               uiOutput(ns("anonKeyMtaUI")),
                                                uiOutput(ns('ebsReportButton')),
                                                br(),
                                                uiOutput(ns('reportMta'))
@@ -1517,7 +1521,7 @@ mod_mtaLMMsolveApp_server <- function(id, data){
         validate(
           need(
             length(missing) == 0,
-            "To use the STA/GCA model you must have mother and father columns from pedigree data",
+            "To use the SCA/GCA model you must have mother and father columns from pedigree data",
           )
         )
 
@@ -2029,38 +2033,60 @@ mod_mtaLMMsolveApp_server <- function(id, data){
     ###################################
 
     report <- reactiveVal(NULL)
+    reportAnon <- reactiveVal(NULL)
+    anonKey <- reactiveVal(NULL)
+
+    # build the dashboard; with anonymize = TRUE germplasm names are replaced by codes
+    buildReportMta <- function(anonymize = FALSE){
+      shinybusy::show_modal_spinner(spin = "fading-circle", text = if(anonymize) "Generating report for Service Portal..." else "Generating Report...")
+      on.exit(shinybusy::remove_modal_spinner(), add = TRUE)
+      result <- data()
+      if(anonymize){
+        an <- anonymizeGermplasm(result)
+        result <- an$result
+        anonKey(an$key)
+      }
+      out <- tryCatch(
+        renderReportWithResult(result, "reportMtaLMMsolver.Rmd", outFormat = rmdformats::robobook(toc_depth = 4, embed_fonts = FALSE),
+                               rdata = if(anonymize) NULL else "data/resultMtaLMMsolver.RData", stripFiraFont = TRUE),
+        error = function(e) e)
+      if(inherits(out, "error")){
+        shinyWidgets::show_alert(title = "Report could not be generated", text = conditionMessage(out), type = "error")
+        return(NULL)
+      }
+      out
+    }
 
     observeEvent(input$renderReportMta,{
-      shinybusy::show_modal_spinner(spin = "fading-circle", text = "Generating Report...")
-
-      result <- data()
-
-      src <- normalizePath(system.file("rmd","reportMtaLMMsolver.Rmd",package="bioflow"))
-      src2 <- normalizePath('data/resultMtaLMMsolver.RData')
-
-      # temporarily switch to the temp dir, in case you do not have write
-      # permission to the current working directory
-      owd <- setwd(tempdir())
-      on.exit(setwd(owd))
-
-      file.copy(src, 'report.Rmd', overwrite = TRUE)
-      file.copy(src2, 'resultMtaLMMsolver.RData', overwrite = TRUE)
-
-      outReport <- rmarkdown::render('report.Rmd', params = list(toDownload=TRUE ),
-                                     switch("HTML", HTML = rmdformats::robobook(toc_depth = 4, embed_fonts = FALSE)
-                                            # HTML = rmarkdown::html_document()
-                                     ))
-
-      html <- rawToChar(readBin(outReport, "raw", n = file.info(outReport)$size))
-      font_css <- paste0("(?s)<style type=\"text/css\">\\s*@font-face\\s*\\{", "\\s*font-family:\\s*'Fira Code'.*?</style>")
-      if (grepl(font_css, html, perl = TRUE)) {html <- sub(font_css, "", html, perl = TRUE); writeBin(charToRaw(html), outReport)}
-
-      report(outReport)
-
-      shinybusy::remove_modal_spinner()
-
+      out <- buildReportMta(anonymize = FALSE)
+      req(out)
+      report(out)
       shinyjs::click("downloadReportMta")
     })
+
+    observeEvent(input$renderReportMtaAnon,{
+      out <- buildReportMta(anonymize = TRUE)
+      req(out)
+      reportAnon(out)
+      shinyjs::click("downloadReportMtaAnon")
+    })
+
+    output$downloadReportMtaAnon <- downloadHandler(
+      filename = function() { paste0('moaLmms_service_portal_', gsub("-", "", Sys.Date()), '.html') },
+      content = function(file) { file.copy(reportAnon(), file, overwrite = TRUE) }
+    )
+
+    # private key (code -> real name) to decode the anonymized report
+    output$anonKeyMtaUI <- renderUI({
+      req(anonKey())
+      tags$div(style = "margin-top:8px;",
+               downloadButton(ns("anonKeyMtaCsv"), "Download name key (CSV)", icon = icon("key")),
+               helpText("The key links each generic code to the real name. Keep it private; do not share it together with the report."))
+    })
+    output$anonKeyMtaCsv <- downloadHandler(
+      filename = function() { paste0('moaLmms_service_portal_key_', gsub("-", "", Sys.Date()), '.csv') },
+      content = function(file) { utils::write.csv(anonKey(), file, row.names = FALSE) }
+    )
 
     ## render result of "run" button click
     outMta <- eventReactive(input$runMta, {
@@ -2241,7 +2267,7 @@ mod_mtaLMMsolveApp_server <- function(id, data){
 
         output$downloadReportMta <- downloadHandler(
           filename = function() {
-            paste(paste0('mtaLmms_dashboard_',gsub("-", "", as.integer(Sys.time()))), sep = '.', switch(
+            paste(paste0('moaLmms_dashboard_',gsub("-", "", as.integer(Sys.time()))), sep = '.', switch(
               "HTML", PDF = 'pdf', HTML = 'html', Word = 'docx'
             ))
           },

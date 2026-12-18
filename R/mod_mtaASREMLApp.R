@@ -39,7 +39,7 @@ mod_mtaASREMLApp_ui <- function(id) {
                                            p("The core algorithm of the genetic evaluation using the two-step approach is the multi occurrence analysis using Asreml-R,
                                            for use it you must have and ACTIVE LICENSE.
 
-                                          This option aims to model breeding values across environments using the results from the single trial (weighted by the standard errors)
+                                          This option aims to model breeding values across environments using the results from the single occurrence analysis (SOA, weighted by the standard errors)
                               analysis and optionally a relationship matrix between levels of the random effects. This module allows the flexibility to build your own customized module by specifying the
                               random effects and any relationship . In addition, the most popular GxE models can be selected with a single click to help the user understand how a
                               specific model could be specified.
@@ -50,10 +50,10 @@ mod_mtaASREMLApp_ui <- function(id) {
                                            p(strong("Fixed effects.-")," Variables to be fitted as fixed effects."),
                                            p(strong("Random effects.-")," Variables to be fitted as random effects."),
                                            p(strong("Additional settings:")),
-                                           p(strong("H2(lower bound).-")," Value of H2 to be used to remove trials with low heritability."),
-                                           p(strong("H2(upper bound).-"),"  Value of H2 to be used to remove trials with too high heritability."),
-                                           p(strong("mean(lower bound).-")," Value of trait mean to be used to remove trials with low means"),
-                                           p(strong("mean(upper bound).-"),"  Value of trait mean to be used to remove trials with too high means"),
+                                           p(strong("H2(lower bound).-")," Value of H2 to be used to remove occurrences with low heritability."),
+                                           p(strong("H2(upper bound).-"),"  Value of H2 to be used to remove occurrences with too high heritability."),
+                                           p(strong("mean(lower bound).-")," Value of trait mean to be used to remove occurrences with low means"),
+                                           p(strong("mean(upper bound).-"),"  Value of trait mean to be used to remove occurrences with too high means"),
                                            p(strong("Number of iterations.-")," Maximum number of restricted maximum likelihood iterations to be run for each trait."),
                                            #p(strong("Use weights.-")," a TRUE/FALSE statement indicating if the analysis should be weighted using the standard errors from the single occurrence analysis. The default is TRUE and should not be modified unless you know what you are doing."),
                                            h2(strong("References")),
@@ -194,7 +194,7 @@ mod_mtaASREMLApp_ui <- function(id) {
                                                                                    "Diagonal" = "dg_model",
                                                                                    "Main+Diagonal" = "mndg_model",
                                                                                    "Main effects (A+D)" = "ad_model",
-                                                                                   "Factor Analityc"="fa_model",
+                                                                                   "Factor Analytic"="fa_model",
                                                                                    "SCA/GCA" = "both_model",
                                                                                    "GCA" = "gca_model"
                                                                                  ),
@@ -204,7 +204,7 @@ mod_mtaASREMLApp_ui <- function(id) {
                                                                     radioTooltip(id = ns("radio"), choice = "cs_model", title = "The compound symmetry model assumes that there is a main effect driving the performance of the genotypes but also specific deviations in each environment. The assumption is that all environments have the same genetic variance and all pairs of environments have the same genetic covariance.", placement = "right", trigger = "hover"),
                                                                     radioTooltip(id = ns("radio"), choice = "fw_model", title = "The Finlay-Wilkinson model assumes that there is a main effect driving the performance of the genotypes but also specific deviations in each environment. The assumption is that all environments have the same genetic variance and deviations are with respect to an environmental covariate which can be the trait means at different environments or any other covariate.", placement = "right", trigger = "hover"),
                                                                     radioTooltip(id = ns("radio"), choice = "dg_model", title = "The diagonal model assumes that there is a different genetic variance at each environment and that genetic covariance between environments is zero. This relaxes he assumption of the main effect model and ignores a main effect.", placement = "right", trigger = "hover"),
-                                                                    radioTooltip(id = ns("radio"), choice = "mndg_model", title = "The diagonal plus main effect model assumes that there is a main effect for genotypes but at the same time each enviroment causes the expression of environment specific genetic variance. The covariance between genotype effects between environments is assumed to be the same.", placement = "right", trigger = "hover"),
+                                                                    radioTooltip(id = ns("radio"), choice = "mndg_model", title = "The diagonal plus main effect model assumes that there is a main effect for genotypes but at the same time each environment causes the expression of environment specific genetic variance. The covariance between genotype effects between environments is assumed to be the same.", placement = "right", trigger = "hover"),
                                                                     radioTooltip(id = ns("radio"), choice = "ad_model", title = "This model includes additive and dominance random effects for the designation. Only use in order to run GPCP in the mate optimization module", placement = "right", trigger = "hover"),
                                                                     radioTooltip(id = ns("radio"), choice = "fa_model", title = "This is the basic structure to run FA(2) model, take in consideration that you must have more than 5 environments for see GxE patterns clearly, improved accuracy in predictions and load stability.", placement = "right", trigger = "hover"),
                                                                     radioTooltip(id = ns("radio"), choice = "both_model", title = "This model needs to upload pedigree information and to add genomic information select genoD as a covariate of random effect for designation.", placement = "right", trigger = "hover"),
@@ -277,7 +277,7 @@ mod_mtaASREMLApp_ui <- function(id) {
                                                                              column(width = 9, shiny::plotOutput(ns("plotPredictionsConnectivity")) ),
                                                                    ),
                                                                    tags$span(id = ns('holder5'),
-                                                                             column(width=12, p(span("Genotypic correlation between environments based on sta.", style="color:black")) ),
+                                                                             column(width=12, p(span("Genotypic correlation between environments based on the SOA.", style="color:black")) ),
                                                                              column(width=3,
                                                                                     selectInput(ns("traitCor"), "Trait to visualize", choices = NULL, multiple = FALSE),
                                                                                     checkboxGroupInput(ns("checkboxTextCor"), label = "", choices = list("Add correlation labels?" = TRUE), selected = FALSE),
@@ -394,6 +394,10 @@ mod_mtaASREMLApp_ui <- function(id) {
                                                br(),
                                                actionButton(ns("renderReportMtaAsr"), "Download dashboard", icon = icon("download")),
                                                downloadButton(ns("downloadReportMtaAsr"), "Download dashboard", style = "visibility:hidden;"),
+                                               actionButton(ns("renderReportMtaAsrAnon"), "Download Report for Service Portal", icon = icon("user-secret"),
+                                                            title = "Designation, mother, father and gid are replaced by generic codes (G0001, P0001, ...) so the report can be shared confidentially."),
+                                               downloadButton(ns("downloadReportMtaAsrAnon"), "Download anonymized dashboard", style = "visibility:hidden;"),
+                                               uiOutput(ns("anonKeyMtaAsrUI")),
                                                br(),
                                                uiOutput(ns('reportMtaAsr'))
                                       ),
@@ -1050,7 +1054,14 @@ mod_mtaASREMLApp_server <- function(id, data){
       traitsMtaAsr <- unique(dtMtaAsr$analysisId)
       traitsMtaAsrGeno <- unique(dtMtaAsrGeno$analysisId)
 
-      if(length(traitsMtaAsrGeno)==0){traitsMtaAsrGeno="No data available"}
+      if(length(traitsMtaAsrGeno)==0){
+        traitsMtaAsrGeno="No data available"
+      }else{ # label the genotype QA/QC stamps as in the other modules: "<name>_<date>"
+        dtMtaAsrGeno <- dtMtaAsrGeno[!duplicated(dtMtaAsrGeno$analysisId), , drop = FALSE]
+        traitsMtaAsrGeno <- dtMtaAsrGeno$analysisId
+        stampGeno <- as.character(as.POSIXct(as.numeric(traitsMtaAsrGeno), origin="1970-01-01", tz="GMT"))
+        names(traitsMtaAsrGeno) <- if("analysisIdName" %in% colnames(dtMtaAsrGeno)) paste(dtMtaAsrGeno$analysisIdName, stampGeno, sep = "_") else stampGeno
+      }
 
       if(length(traitsMtaAsr) > 0){
         if("analysisIdName" %in% colnames(dtMtaAsr)){
@@ -2107,34 +2118,60 @@ mod_mtaASREMLApp_server <- function(id, data){
     ###################################
 
     report <- reactiveVal(NULL)
+    reportAnon <- reactiveVal(NULL)
+    anonKey <- reactiveVal(NULL)
+
+    # build the dashboard; with anonymize = TRUE germplasm names are replaced by codes
+    buildReportMtaAsr <- function(anonymize = FALSE){
+      shinybusy::show_modal_spinner(spin = "fading-circle", text = if(anonymize) "Generating report for Service Portal..." else "Generating Report...")
+      on.exit(shinybusy::remove_modal_spinner(), add = TRUE)
+      result <- data()
+      if(anonymize){
+        an <- anonymizeGermplasm(result)
+        result <- an$result
+        anonKey(an$key)
+      }
+      out <- tryCatch(
+        renderReportWithResult(result, "reportMtaASREML.Rmd", outFormat = rmdformats::robobook(toc_depth = 4),
+                               rdata = if(anonymize) NULL else "data/resultMtaASREML.RData", stripFiraFont = FALSE),
+        error = function(e) e)
+      if(inherits(out, "error")){
+        shinyWidgets::show_alert(title = "Report could not be generated", text = conditionMessage(out), type = "error")
+        return(NULL)
+      }
+      out
+    }
 
     observeEvent(input$renderReportMtaAsr,{
-      shinybusy::show_modal_spinner(spin = "fading-circle", text = "Generating Report...")
-
-      result <- data()
-
-      src <- normalizePath(system.file("rmd","reportMtaASREML.Rmd",package="bioflow"))
-      src2 <- normalizePath('data/resultMtaASREML.RData')
-
-      # temporarily switch to the temp dir, in case you do not have write
-      # permission to the current working directory
-      owd <- setwd(tempdir())
-      on.exit(setwd(owd))
-
-      file.copy(src, 'report.Rmd', overwrite = TRUE)
-      file.copy(src2, 'resultMtaASREML.RData', overwrite = TRUE)
-
-      outReport <- rmarkdown::render('report.Rmd', params = list(toDownload=TRUE ),
-                                     switch("HTML", HTML = rmdformats::robobook(toc_depth = 4)
-                                            # HTML = rmarkdown::html_document()
-                                     ))
-
-      report(outReport)
-
-      shinybusy::remove_modal_spinner()
-
+      out <- buildReportMtaAsr(anonymize = FALSE)
+      req(out)
+      report(out)
       shinyjs::click("downloadReportMtaAsr")
     })
+
+    observeEvent(input$renderReportMtaAsrAnon,{
+      out <- buildReportMtaAsr(anonymize = TRUE)
+      req(out)
+      reportAnon(out)
+      shinyjs::click("downloadReportMtaAsrAnon")
+    })
+
+    output$downloadReportMtaAsrAnon <- downloadHandler(
+      filename = function() { paste0('moaAsr_service_portal_', gsub("-", "", Sys.Date()), '.html') },
+      content = function(file) { file.copy(reportAnon(), file, overwrite = TRUE) }
+    )
+
+    # private key (code -> real name) to decode the anonymized report
+    output$anonKeyMtaAsrUI <- renderUI({
+      req(anonKey())
+      tags$div(style = "margin-top:8px;",
+               downloadButton(ns("anonKeyMtaAsrCsv"), "Download name key (CSV)", icon = icon("key")),
+               helpText("The key links each generic code to the real name. Keep it private; do not share it together with the report."))
+    })
+    output$anonKeyMtaAsrCsv <- downloadHandler(
+      filename = function() { paste0('moaAsr_service_portal_key_', gsub("-", "", Sys.Date()), '.csv') },
+      content = function(file) { utils::write.csv(anonKey(), file, row.names = FALSE) }
+    )
 
     ## render result of "run" button click
     outMtaAsr1 <- eventReactive(input$runMtaAsr, {
@@ -2314,7 +2351,7 @@ mod_mtaASREMLApp_server <- function(id, data){
 
         output$downloadReportMtaAsr <- downloadHandler(
           filename = function() {
-            paste(paste0('MtaAsr_dashboard_',gsub("-", "", Sys.Date())), sep = '.', switch(
+            paste(paste0('moaAsr_dashboard_',gsub("-", "", Sys.Date())), sep = '.', switch(
               "HTML", PDF = 'pdf', HTML = 'html', Word = 'docx'
             ))
           },

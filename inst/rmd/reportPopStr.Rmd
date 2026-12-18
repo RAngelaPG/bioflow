@@ -276,7 +276,7 @@ if("params" %in%ls()){ # we will download the document
 
 <p>&nbsp;</p>
 
-### Dendogram
+### Dendrogram
   
   This plot allows the user to visualize in one way the groupings of genotypes.
 

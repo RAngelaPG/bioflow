@@ -241,7 +241,7 @@ Man <- list()
       tidyr::spread(key = trait, value = value) %>%
       dplyr::arrange(ID) %>%
       dplyr::filter(!is.na(!!dplyr::sym(iTrait))) %>%
-      dplyr::select(c("ID", all_of(iTrait)))
+      dplyr::select(c("ID", dplyr::all_of(iTrait)))
     
     common_ids <- intersect(Markers@ind.names, phenoData$ID)
     markers <- as.matrix(Markers[which(Markers@ind.names %in% common_ids),])
@@ -350,7 +350,7 @@ Man <- list()
         tidyr::spread(key = trait, value = value) %>%
         dplyr::arrange(ID) %>%
         dplyr::filter(!is.na(!!dplyr::sym(inputTrait))) %>%
-        dplyr::select(c("ID", all_of(inputTrait)))
+        dplyr::select(c("ID", dplyr::all_of(inputTrait)))
       common_ids <- intersect(Markers@ind.names, phenoData$ID)
       markers <- as.matrix(Markers[which(Markers@ind.names %in% common_ids),])
       phenoData <- phenoData[phenoData$ID %in% common_ids, ]
@@ -455,7 +455,7 @@ if("(Intercept)" %in% modeling$environment){mod <- "mta"}else{mod <- "soa"}
       tidyr::spread(key = trait, value = value) %>%
       dplyr::arrange(ID) %>%
       dplyr::filter(!is.na(!!dplyr::sym(iTrait))) %>%
-      dplyr::select(c("ID", all_of(iTrait)))
+      dplyr::select(c("ID", dplyr::all_of(iTrait)))
     
     common_ids <- intersect(Markers@ind.names, phenoData$ID)
     markers <- as.matrix(Markers[which(Markers@ind.names %in% common_ids),])
@@ -502,7 +502,7 @@ if("(Intercept)" %in% modeling$environment){mod <- "mta"}else{mod <- "soa"}
         tidyr::spread(key = trait, value = value) %>%
         dplyr::arrange(ID) %>%
         dplyr::filter(!is.na(!!dplyr::sym(inputTrait))) %>%
-        dplyr::select(c("ID", all_of(inputTrait)))
+        dplyr::select(c("ID", dplyr::all_of(inputTrait)))
 
       common_ids <- intersect(Markers@ind.names, phenoData$ID)
       markers <- as.matrix(Markers[which(Markers@ind.names %in% common_ids),])

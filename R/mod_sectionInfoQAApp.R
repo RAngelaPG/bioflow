@@ -26,7 +26,7 @@ mod_sectionInfoQAApp_ui <- function(id){
                                                 img(src = " www/infoqa.png", height = 400, width = 600), # add an image
                                                 p("The 'QA for phenotypes' modules allow the identification of outliers and filtering records based on indication columns."),
                                                 p("The 'QA for markers' module allows the identification of markers and individuals with
-                                                  high levels of missing data, minor allele frequency, heterozigosity and inbreeding.")
+                                                  high levels of missing data, minor allele frequency, heterozygosity and inbreeding.")
                             )
         ),
         class = "tab-content"

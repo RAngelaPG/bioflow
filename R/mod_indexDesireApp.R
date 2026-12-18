@@ -102,7 +102,7 @@ mod_indexDesireApp_ui <- function(id){
                                                                      tags$i(
                                                                        class = "glyphicon glyphicon-info-sign",
                                                                        style = "color:#FFFFFF",
-                                                                       title = "Currently onle the across environment estimate is allowed which is labeled as (Intercept)."
+                                                                       title = "Currently only the across environment estimate is allowed which is labeled as (Intercept)."
                                                                      )
                                                                    ),
                                                                    choices = NULL, multiple = FALSE),

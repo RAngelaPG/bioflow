@@ -31,9 +31,9 @@ mod_dataConsistApp_ui <- function(id){
                                 column(width = 6,
                                        tags$body(
                                          h2(strong("Details")),
-                                         p("Some additional checks for data consistency are benefitial to ensure a high quality analysis. These can include:"),
+                                         p("Some additional checks for data consistency are beneficial to ensure a high quality analysis. These can include:"),
                                          # img(src = "www/qaRaw.png", height = 300, width = 600), # add an image
-                                         p(strong("Check names-")," The onthology for some crops is particularly important. This tab allows to check this to a reference onthology."),
+                                         p(strong("Check names-")," The ontology for some crops is particularly important. This tab allows to check this to a reference ontology."),
                                          p(strong("Check traits-")," Checking the relationships between traits is particularly useful to identify issues."),
                                          p(strong("Tag inconsistencies-"),"Once inconsistencies are identified, is important to tag them for posterior management in the analytical modules."),
                                          h2(strong("References")),

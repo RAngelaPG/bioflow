@@ -446,6 +446,7 @@ app_server <- function(input, output, session) {
   mod_qaDataConsistApp_server("qaDataConsistApp_1", data = data)
   mod_qaDataMissApp_server("qaDataMissApp_1", data=data)
   mod_qaDataExpDesignApp_server("qaDataExpDesignApp_1", data=data)
+  qaPhenoWorkflow_server(input, output, session, data = data) # step order + stepper for Phenotype QA/QC
   mod_qaGenoApp_server("qaGenoApp_1",data = data)
   mod_hybridityApp_server("hybridityApp_1", data = data) # hybridity test
   mod_qaPedApp_server("qaPedApp_1",data = data)

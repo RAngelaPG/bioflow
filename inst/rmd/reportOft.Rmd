@@ -326,7 +326,7 @@ BLUPs <- vector(mode = "list", length = numTraits)
 
 for (i in 1:numTraits) {
   BLUPs_trial[[i]] <- dt_sta_pred %>% filter(trait==traits[i]) %>% 
-                      select(trait, environment, designation, entryType, 
+                      dplyr::select(trait, environment, designation, entryType, 
                              predictedValue,stdError,LL, UL,reliability ) %>% 
                       mutate(Rank = rank(-predictedValue)) %>% arrange(Rank)
   # %>% rename(BLUPs = "predictedValue", SE = "stdError", trial="fieldinst") 
@@ -507,7 +507,7 @@ sig_TVBMTab2 <- NULL
 for (i in 1:numTraits) {
   for (j in seq_along(RiceEnvs)) { 
     Control_data <- rbind(TopFV_All,MFU_All, BM_All)
-    LWR <- Control_data %>% select(environment, trait, Control, entryType, LL, predictedValue, UL) %>% arrange(environment, Control) %>% filter(trait==traits[i] & environment == 
+    LWR <- Control_data %>% dplyr::select(environment, trait, Control, entryType, LL, predictedValue, UL) %>% arrange(environment, Control) %>% filter(trait==traits[i] & environment == 
                                                         as.factor(RiceEnvs[j]))
 
     UPR <- Control_data %>% dplyr::select(environment, trait, Control, entryType, 
@@ -523,7 +523,7 @@ for (i in 1:numTraits) {
                                               LL, predictedValue, UL) %>% 
                   filter(trait==traits[i] & environment == RiceEnvs[j])
  
-    MFU_All2 <- MFU_All %>% select(environment, trait, designation, entryType, 
+    MFU_All2 <- MFU_All %>% dplyr::select(environment, trait, designation, entryType, 
                                    LL, predictedValue, UL) %>% 
                 filter(trait==traits[i] & environment == RiceEnvs[j])
  
@@ -649,7 +649,7 @@ for (i in 1:numTraits){
                   mutate(environment=RiceEnvs[j]) %>% data.frame() 
   
  comp_bestBM_red <- comp_bestBM_ALL%>%filter(trait==traits[i]) %>% 
-                    select(environment, designation, predictedValue) %>% 
+                    dplyr::select(environment, designation, predictedValue) %>% 
                     filter(environment == RiceEnvs[j]) 
     
  Var_Dse <- merge(Var_Dse_temp, comp_bestBM_red, by =  c("environment", "designation"), all.x = T) 
@@ -661,18 +661,18 @@ for (i in 1:numTraits){
                           width = 800, height = 800, type = "bar",text = Var_Dse$Yes, 
                           textposition = 'inside', 
                           textfont = list(color = 'darkblue', size = 12)) %>% 
-                  layout(barmode = 'stack') %>%
-                  layout(xaxis = list(title = "Variety"), 
-                         yaxis = list(title = "Count of With Disease")) %>% layout(legend = list(orientation = 'h', xanchor = "center", x = 0.5, y= 1)) %>% layout(title = "Major Disease Occurrence", margin = m)
+                  plotly::layout(barmode = 'stack') %>%
+                  plotly::layout(xaxis = list(title = "Variety"), 
+                         yaxis = list(title = "Count of With Disease")) %>% plotly::layout(legend = list(orientation = 'h', xanchor = "center", x = 0.5, y= 1)) %>% plotly::layout(title = "Major Disease Occurrence", margin = m)
  } else if(!"Yes" %in% colnames(Var_Dse)){
      bar_dse[[i]][[j]] <-  plot_ly(Var_Dse, x = ~reorder(designation, -predictedValue), y = ~No,
                           marker = list(color = 'green', width=3), name = "Without Disease", 
                           width = 800, height = 800, type = "bar",text = Var_Dse$No, 
                           textposition = 'inside', 
                           textfont = list(color = 'darkblue', size = 12)) %>% 
-                  layout(barmode = 'stack') %>%
-                  layout(xaxis = list(title = "Variety"), 
-                         yaxis = list(title = "Count of Without Disease")) %>% layout(legend = list(orientation = 'h', xanchor = "center", x = 0.5, y= 1)) %>% layout(title = "Major Disease Occurrence", margin = m)
+                  plotly::layout(barmode = 'stack') %>%
+                  plotly::layout(xaxis = list(title = "Variety"), 
+                         yaxis = list(title = "Count of Without Disease")) %>% plotly::layout(legend = list(orientation = 'h', xanchor = "center", x = 0.5, y= 1)) %>% plotly::layout(title = "Major Disease Occurrence", margin = m)
  } else{
      bar_dse[[i]][[j]] <-  plot_ly(Var_Dse, x = ~reorder(designation, -predictedValue), y = ~Yes,
                           marker = list(color = 'gray', width=3), name = "With Disease", 
@@ -682,9 +682,9 @@ for (i in 1:numTraits){
                   add_trace(y= ~No, marker = list(color = 'green', width=3), 
                             text = Var_Dse$No, name = "Without Disease", textposition = 'inside', 
                             textfont = list(color = 'darkblue', size = 12)) %>% 
-                  layout(barmode = 'stack') %>%
-                  layout(xaxis = list(title = "Variety"), 
-                         yaxis = list(title = "Count")) %>% layout(legend = list(orientation = 'h', xanchor = "center", x = 0.5, y= 1)) %>% layout(title = "Major Disease Occurrence", margin = m)
+                  plotly::layout(barmode = 'stack') %>%
+                  plotly::layout(xaxis = list(title = "Variety"), 
+                         yaxis = list(title = "Count")) %>% plotly::layout(legend = list(orientation = 'h', xanchor = "center", x = 0.5, y= 1)) %>% plotly::layout(title = "Major Disease Occurrence", margin = m)
  }
  
  # Bargrpah of Type of Disease
@@ -695,7 +695,7 @@ for (i in 1:numTraits){
   
  
  if(nrow(dt_orig   %>%   filter(environment == RiceEnvs[j]) %>% filter(MDiseases == "Yes"))>0) {
-   DseSev_temp[[i]][[j]] <- dt_orig %>% filter(environment == RiceEnvs[j]) %>% filter(MDiseases == "Yes") %>% select(designation,Type_Disease,Disease_Severity) %>% 
+   DseSev_temp[[i]][[j]] <- dt_orig %>% filter(environment == RiceEnvs[j]) %>% filter(MDiseases == "Yes") %>% dplyr::select(designation,Type_Disease,Disease_Severity) %>% 
                      group_by(designation, Type_Disease) %>% 
                      summarise(Severity=max(Disease_Severity)) %>% 
                      tidyr::pivot_wider(names_from = Type_Disease, values_from = Severity) %>% 
@@ -710,7 +710,7 @@ for (i in 1:numTraits){
   
  TDse_tempHMP[[i]][[j]] <- plot_ly(y=colnames(TDse_temp), x=rownames(TDse_temp), z= t(TDse_temp),
                               colors = palette(20), type = "heatmap") %>%  
-                      layout(title = "Type of Major Disease", margin = m)  
+                      plotly::layout(title = "Type of Major Disease", margin = m)  
 }
 }
 }
@@ -799,7 +799,7 @@ if("params" %in% ls()){
                                    text = round(BLUPs_BG[BLUPs_BG$entryType == "BENCHMARK VARIETY","predictedValue"],2), 
                                    textposition = 'outside',
                                    textfont = list(color = 'darkblue', size = 12)) %>%
-                         layout(xaxis = list(categoryorder = "total descending")) %>%
+                         plotly::layout(xaxis = list(categoryorder = "total descending")) %>%
                          add_trace(y = ~gainOverLoc, mode = "lines+markers+text", type = "scatter",
                                    yaxis = "y2", name = "% Gain over Local Variety", 
                                    line = list(color = 'yellow', width = 3), 
@@ -807,7 +807,7 @@ if("params" %in% ls()){
                                    text = round(BLUPs_BG$gainOverLoc,2), 
                                    textposition = 'bottom center', 
                                    textfont = list(color = 'white', size = 12)) %>%
-                         layout(yaxis2 = list(overlaying = "y", side = "right")) %>% 
+                         plotly::layout(yaxis2 = list(overlaying = "y", side = "right")) %>% 
                          add_trace(y = ~gainOverBM, mode = "lines+markers+text", type = "scatter", 
                                    yaxis = "y2", name = "% Gain over Benchmark Variety", 
                                    line = list(color = 'black', width = 3), 
@@ -815,9 +815,9 @@ if("params" %in% ls()){
                                    text = round(BLUPs_BG$gainOverBM,2), 
                                    textposition = 'bottom center', 
                                    textfont = list(color = 'white', size = 12)) %>%
-                         layout(xaxis = list(title = "Variety"), 
+                         plotly::layout(xaxis = list(title = "Variety"), 
                                 yaxis = list(title = "Predicted Value"))  %>% 
-                         layout(legend = list(orientation = 'h', xanchor = "center", x = 0.5, font = list(size = 14))) %>% layout(title = list(text = "Predicted performance"), margin = m)
+                         plotly::layout(legend = list(orientation = 'h', xanchor = "center", x = 0.5, font = list(size = 14))) %>% plotly::layout(title = list(text = "Predicted performance"), margin = m)
 
     print(htmltools::tagList(BLUPsBG[[i]][[j]]))
     cat("\\linebreak")
@@ -899,7 +899,7 @@ if("params" %in% ls()){
     print(htmltools::tagList(list(printTable(dt_sta_met %>%  
                                              relocate(analysisId, environment, trait, parameter,
                                                       value, stdError) %>% 
-                                             select(-c(analysisId, stdError)) %>% 
+                                             dplyr::select(-c(analysisId, stdError)) %>% 
                                              filter(trait==traits[i] & 
                                                     environment==as.factor(RiceEnvs[j])),
                                              colNames = c("Market Segment", "Trait", 
@@ -921,7 +921,7 @@ if("params" %in% ls()){
                                              colNames = c("Market Segment", "Trait", "Comparison",
                                                           "Best Test Variety", "Predicted Mean",
                                                           "Number of Observations",
-                                                          "Best Farmer's/Bencmark Variety",
+                                                          "Best Farmer's/Benchmark Variety",
                                                           "Predicted Mean",
                                                           "Number of Observations",
                                                           "BLUPs Diff",
@@ -1025,10 +1025,10 @@ if("params" %in% ls()){
     plot(TVFV_G) 
   
     sig_TVFV2Tab3 <- sig_TVFVTab2 %>% filter(trait==traits[i] & environment==as.factor(RiceEnvs[j])) %>% 
-                     select(-c(trait))
+                     dplyr::select(-c(trait))
   
     if(nrow(sig_TVFV2Tab3)<= 1){
-      cat(paste0("**Predicted Grain Yield Mean of Test Varieties are not sigficantly different with Top Performing Local Variety**"))
+      cat(paste0("**Predicted Grain Yield Mean of Test Varieties are not significantly different with Top Performing Local Variety**"))
     } else{
       cat(paste0("Test Varieties Significantly Different with Top Performing Local Variety"))
       print(htmltools::tagList(list(printTable(sig_TVFV2Tab3,
@@ -1041,11 +1041,11 @@ if("params" %in% ls()){
     
     cat("\n")
     plot(TVMFU_G)
-    sig_TVMFU2Tab3 <- sig_TVMFUTab2 %>% filter(trait==traits[i] & environment==as.factor(RiceEnvs[j])) %>% select(-c(trait))
+    sig_TVMFU2Tab3 <- sig_TVMFUTab2 %>% filter(trait==traits[i] & environment==as.factor(RiceEnvs[j])) %>% dplyr::select(-c(trait))
  
  
     if(nrow(sig_TVMFU2Tab3) <= 1){
-      cat(paste0("**Predicted Grain Yield Mean of Test Varieties are not sigficantly different with Top Performing Local Variety**"))
+      cat(paste0("**Predicted Grain Yield Mean of Test Varieties are not significantly different with Top Performing Local Variety**"))
 
     } else{
       cat(paste0("Test Varieties Significantly Different with Most Frequently Used Local Variety"))
@@ -1066,11 +1066,11 @@ if("params" %in% ls()){
     cat("\\ ")
 
     plot(TVBM_G)
-    sig_TVBM2Tab3 <- sig_TVBMTab2 %>% filter(trait==traits[i] & environment==as.factor(RiceEnvs[j])) %>% select(-c(trait))
+    sig_TVBM2Tab3 <- sig_TVBMTab2 %>% filter(trait==traits[i] & environment==as.factor(RiceEnvs[j])) %>% dplyr::select(-c(trait))
  
     # if(nrow(sig_TVBM2Tab3) <= nrow(sig_TVBM2Tab3)-1){
     if(!("TEST VARIETY" %in% sig_TVBM2Tab3$entryType)){
-      cat(paste0("**Predicted Grain Yield Mean of Test Varieties are not sigficantly different with Benchmark Variety**"))
+      cat(paste0("**Predicted Grain Yield Mean of Test Varieties are not significantly different with Benchmark Variety**"))
     } else{
       cat(paste0("Test Varieties Significantly Different with Benchmark Variety"))
       print(htmltools::tagList(list(printTable(sig_TVBM2Tab3,
@@ -1138,7 +1138,7 @@ if("params" %in% ls()){
                                    text = round(BLUPs_BG[BLUPs_BG$entryType == "BENCHMARK VARIETY","predictedValue"],2),
                                    textposition = 'outside',
                                    textfont = list(color = 'darkblue', size = 12)) %>%
-                         layout(xaxis = list(categoryorder = "total descending")) %>%
+                         plotly::layout(xaxis = list(categoryorder = "total descending")) %>%
                          add_trace(y = ~gainOverLoc, mode = "lines+markers+text", type = "scatter",
                                    yaxis = "y2", name = "% Gain over Local Variety",
                                    line = list(color = 'yellow', width = 3),
@@ -1146,7 +1146,7 @@ if("params" %in% ls()){
                                    text = round(BLUPs_BG$gainOverLoc,2),
                                    textposition = 'bottom center',
                                    textfont = list(color = 'white', size = 12)) %>%
-                         layout(yaxis2 = list(overlaying = "y", side = "right")) %>%
+                         plotly::layout(yaxis2 = list(overlaying = "y", side = "right")) %>%
                          add_trace(y = ~gainOverBM, mode = "lines+markers+text", type = "scatter",
                                    yaxis = "y2", name = "% Gain over Benchmark Variety",
                                    line = list(color = 'black', width = 3),
@@ -1154,9 +1154,9 @@ if("params" %in% ls()){
                                    text = round(BLUPs_BG$gainOverBM,2),
                                    textposition = 'bottom center',
                                    textfont = list(color = 'white', size = 12)) %>%
-                         layout(xaxis = list(title = "Variety"),
+                         plotly::layout(xaxis = list(title = "Variety"),
                                 yaxis = list(title = "Predicted Value"))  %>%
-                         layout(legend = list(orientation = 'h', xanchor = "center", x = 0.5, font = list(size = 14))) %>% layout(title = list(text = "Predicted performance"), margin = m)
+                         plotly::layout(legend = list(orientation = 'h', xanchor = "center", x = 0.5, font = list(size = 14))) %>% plotly::layout(title = list(text = "Predicted performance"), margin = m)
 
     BLUPsBG
     } else if(input$graphOft2 == "Error Graph"){
@@ -1203,7 +1203,7 @@ if("params" %in% ls()){
       DT::renderDT(printTable(dt_sta_met %>%  
                                              relocate(analysisId, environment, trait, parameter,
                                                       value, stdError) %>% 
-                                             select(-c(analysisId, stdError)) %>% 
+                                             dplyr::select(-c(analysisId, stdError)) %>% 
                                              filter(trait==input$traitOft2 & 
                                                     environment==as.factor(input$envOft2)),
                                              colNames = c("Market Segment", "Trait", 
@@ -1221,7 +1221,7 @@ RG_All <- rbind(BestTest_Local,BestLocal_Benchmark) %>%
                                              colNames = c("Market Segment", "Trait", "Comparison",
                                                           "Best Test Variety", "Predicted Mean",
                                                           "Number of Observations",
-                                                          "Best Farmer's/Bencmark Variety",
+                                                          "Best Farmer's/Benchmark Variety",
                                                           "Predicted Mean",
                                                           "Number of Observations",
                                                           "BLUPs Diff",
@@ -1346,10 +1346,10 @@ if(!("params" %in% ls())){
     if(input$graphOft2 == "Comparison With the Control" & !is.null(input$controlOft2)){
       if(input$controlOft2 == "Top Performing Local Variety"){
         sig_TVFV2Tab3 <- sig_TVFVTab2 %>% filter(trait==input$traitOft2 & environment==as.factor(input$envOft2)) %>%
-  select(-c(trait))
+  dplyr::select(-c(trait))
 
 if(nrow(sig_TVFV2Tab3)<= 1){
-  shiny::renderText("**Predicted Grain Yield Mean of Test Varieties are not sigficantly different with Top Performing Local Variety**")
+  shiny::renderText("**Predicted Grain Yield Mean of Test Varieties are not significantly different with Top Performing Local Variety**")
 } else{
   DT::renderDT(printTable(sig_TVFV2Tab3,
                                            autoWidthOpt = FALSE, scrollXOpt = TRUE,
@@ -1360,11 +1360,11 @@ if(nrow(sig_TVFV2Tab3)<= 1){
                                            numRound = 4), server = FALSE)
 }
       } else if(input$controlOft2 == "Most Frequently Used Local Variety"){
-        sig_TVMFU2Tab3 <- sig_TVMFUTab2 %>% filter(trait==input$traitOft2 & environment==as.factor(input$envOft2)) %>% select(-c(trait))
+        sig_TVMFU2Tab3 <- sig_TVMFUTab2 %>% filter(trait==input$traitOft2 & environment==as.factor(input$envOft2)) %>% dplyr::select(-c(trait))
 
 
 if(nrow(sig_TVMFU2Tab3) <= 1){
-  shiny::renderText("**Predicted Grain Yield Mean of Test Varieties are not sigficantly different with Top Performing Local Variety**")
+  shiny::renderText("**Predicted Grain Yield Mean of Test Varieties are not significantly different with Top Performing Local Variety**")
 
 } else{
   DT::renderDT(printTable(sig_TVMFU2Tab3,
@@ -1375,11 +1375,11 @@ if(nrow(sig_TVMFU2Tab3) <= 1){
                                            numRound = 4), server = FALSE)
 }
       } else{
-        sig_TVBM2Tab3 <- sig_TVBMTab2 %>% filter(trait==input$traitOft2 & environment==as.factor(input$envOft2)) %>% select(-c(trait))
+        sig_TVBM2Tab3 <- sig_TVBMTab2 %>% filter(trait==input$traitOft2 & environment==as.factor(input$envOft2)) %>% dplyr::select(-c(trait))
 
 # if(nrow(sig_TVBM2Tab3) <= nrow(sig_TVBM2Tab3)-1){
 if(!("TEST VARIETY" %in% sig_TVBM2Tab3$entryType)){
-  shiny::renderText("**Predicted Grain Yield Mean of Test Varieties are not sigficantly different with Benchmark Variety**")
+  shiny::renderText("**Predicted Grain Yield Mean of Test Varieties are not significantly different with Benchmark Variety**")
 } else{
   DT::renderDT(printTable(sig_TVBM2Tab3,
                                            autoWidthOpt = FALSE, scrollXOpt = TRUE,
@@ -1454,18 +1454,18 @@ if(!is.null(paramsOFT$mdisease)){
                           width = 800, height = 800, type = "bar",text = Var_Dse$Yes, 
                           textposition = 'inside', 
                           textfont = list(color = 'darkblue', size = 12)) %>% 
-                  layout(barmode = 'stack') %>%
-                  layout(xaxis = list(title = "Variety"), 
-                         yaxis = list(title = "Count of With Disease")) %>% layout(legend = list(orientation = 'h', xanchor = "center", x = 0.5, y= 1)) %>% layout(title = "Major Disease Occurrence", margin = m)
+                  plotly::layout(barmode = 'stack') %>%
+                  plotly::layout(xaxis = list(title = "Variety"), 
+                         yaxis = list(title = "Count of With Disease")) %>% plotly::layout(legend = list(orientation = 'h', xanchor = "center", x = 0.5, y= 1)) %>% plotly::layout(title = "Major Disease Occurrence", margin = m)
  } else if(!"Yes" %in% colnames(Var_Dse)){
      bar_dse <- plot_ly(Var_Dse, x = ~designation, y = ~No,
                           marker = list(color = 'green', width=3), name = "Without Disease", 
                           width = 800, height = 800, type = "bar",text = Var_Dse$No, 
                           textposition = 'inside', 
                           textfont = list(color = 'darkblue', size = 12)) %>% 
-                  layout(barmode = 'stack') %>%
-                  layout(xaxis = list(title = "Variety"), 
-                         yaxis = list(title = "Count of Without Disease")) %>% layout(legend = list(orientation = 'h', xanchor = "center", x = 0.5, y= 1)) %>% layout(title = "Major Disease Occurrence", margin = m)
+                  plotly::layout(barmode = 'stack') %>%
+                  plotly::layout(xaxis = list(title = "Variety"), 
+                         yaxis = list(title = "Count of Without Disease")) %>% plotly::layout(legend = list(orientation = 'h', xanchor = "center", x = 0.5, y= 1)) %>% plotly::layout(title = "Major Disease Occurrence", margin = m)
  } else{
      bar_dse <-  plot_ly(Var_Dse, x = ~designation, y = ~Yes,
                           marker = list(color = 'gray', width=3), name = "With Disease", 
@@ -1475,9 +1475,9 @@ if(!is.null(paramsOFT$mdisease)){
                   add_trace(y= ~No, marker = list(color = 'green', width=3), 
                             text = Var_Dse$No, name = "Without Disease", textposition = 'inside', 
                             textfont = list(color = 'darkblue', size = 12)) %>% 
-                  layout(barmode = 'stack') %>%
-                  layout(xaxis = list(title = "Variety"), 
-                         yaxis = list(title = "Count")) %>% layout(legend = list(orientation = 'h', xanchor = "center", x = 0.5, y= 1)) %>% layout(title = "Major Disease Occurrence", margin = m)
+                  plotly::layout(barmode = 'stack') %>%
+                  plotly::layout(xaxis = list(title = "Variety"), 
+                         yaxis = list(title = "Count")) %>% plotly::layout(legend = list(orientation = 'h', xanchor = "center", x = 0.5, y= 1)) %>% plotly::layout(title = "Major Disease Occurrence", margin = m)
  }
       bar_dse
     } else if(input$graphOft3 == "Heatmap"){
@@ -1490,7 +1490,7 @@ if(!is.null(paramsOFT$mdisease)){
   
  TDse_tempHMP <- plot_ly(y=colnames(TDse_temp), x=rownames(TDse_temp), z= t(TDse_temp),
                               colors = palette(20), type = "heatmap") %>%  
-                      layout(title = "Type of Major Disease", margin = m)  
+                      plotly::layout(title = "Type of Major Disease", margin = m)  
  
  if(nrow(TDse_temp <- dt_orig %>% filter(environment == input$envOft3) %>% 
             filter(MDiseases =="Yes"))== 0){
@@ -1500,7 +1500,7 @@ if(!is.null(paramsOFT$mdisease)){
     }
     } else{
       if(nrow(dt_orig   %>%   filter(environment == input$envOft3) %>% filter(MDiseases == "Yes"))>0) {
-   DseSev_temp <- dt_orig %>% filter(environment == input$envOft3) %>% filter(MDiseases == "Yes") %>% select(designation,Type_Disease,Disease_Severity) %>% 
+   DseSev_temp <- dt_orig %>% filter(environment == input$envOft3) %>% filter(MDiseases == "Yes") %>% dplyr::select(designation,Type_Disease,Disease_Severity) %>% 
                      group_by(designation, Type_Disease) %>% 
                      summarise(Severity=max(Disease_Severity)) %>% 
                      tidyr::pivot_wider(names_from = Type_Disease, values_from = Severity) %>% 

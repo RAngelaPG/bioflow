@@ -36,12 +36,12 @@ mod_PopStrApp_ui <- function(id){
                                        h2(strong("Details")),
                                        p("calculate heterozygosity,diversity among and within groups, shannon index, number of effective allele,
 																                                percent of polymorphic loci, Rogers distance, Nei distance, cluster analysis and multidimensional scaling 2D plot and 3D plot; you can included external groups for colored the
-																                                dendogram or MDS plots"),
+																                                dendrogram or MDS plots"),
 
                                        p(strong("Add external group.- "),"When you have passport information, you can include this information like a groups. You must load a *.csv file, this should contain in the first column the same names of designation, in the next column the passport information."),
                                        p(strong("Remove monomorphic markers.-"),"When we conform groups by cluster analysis or by external file, this new groups will be contain monomorphics markers, so you can decide if delete or not from the analysis."),
                                        p(strong("No. Clusters.-"),"For the cluster analysis, you must write the number of groups that you need to divide the population."),
-                                       p(strong("Genetic distance to be calculate.-"),"You can decide wich genetic distance will be calculate"),
+                                       p(strong("Genetic distance to be calculated.-"),"You can decide which genetic distance will be calculated"),
 
                                        h2(strong("References")),
                                        p("de Vicente, M.C., Lopez, C. y Fulton, T. (eds.). 2004. Analisis de la Diversidad Genetica Utilizando
@@ -177,14 +177,14 @@ mod_PopStrApp_ui <- function(id){
                                                                    #grafico heatmap
                                                                    div(plotly::plotlyOutput(ns("heat"),height = "750px",width = "950px"),align="center")
                                            ),
-                                           shinydashboard::box(title="Statiscs of diversity",status="success",width = 12,solidHeader = TRUE,
+                                           shinydashboard::box(title="Statistics of diversity",status="success",width = 12,solidHeader = TRUE,
                                                                column(width=12,DT::DTOutput(ns("seeDataDiver")),style = "overflow-y: scroll;overflow-x: scroll;")
                                            )
                                   ),
                                   #termina heatmap
                                   tabPanel("Population structure", icon = icon("table"),
                                            br(),
-                                           shinydashboardPlus::box(title = "Dendogram",closable = FALSE, width=12, solidHeader = TRUE, collapsible = TRUE, status="success",
+                                           shinydashboardPlus::box(title = "Dendrogram",closable = FALSE, width=12, solidHeader = TRUE, collapsible = TRUE, status="success",
                                                                    sidebar = shinydashboardPlus::boxSidebar(id="dend",width = 25,
                                                                                                             sliderInput(ns('sizeline'),'Size cluster line',min=0.1,max=2,value=0.9),
                                                                                                             sliderInput(ns('sizelab'),'Size labels',min=0.5,max=3,value=0.6),

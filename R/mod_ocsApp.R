@@ -166,7 +166,7 @@ mod_ocsApp_ui <- function(id){
                                                                            tags$i(
                                                                              class = "glyphicon glyphicon-info-sign",
                                                                              style = "color:#FFFFFF",
-                                                                             title = "The optimization to weight the genetic variance requires the user to specify if the variance covariance between designation should be represente by pedigree or marker based relationship."
+                                                                             title = "The optimization to weight the genetic variance requires the user to specify if the variance covariance between designation should be represented by pedigree or marker based relationship."
                                                                            )
                                                                          ),
                                                                          choices = NULL, multiple = FALSE ) ),

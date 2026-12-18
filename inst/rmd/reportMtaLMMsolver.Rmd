@@ -255,9 +255,9 @@ if (is.null(result)){
 
 ```
 
-### Metadata: Map of trials planted
+### Metadata: Map of occurrences planted
 
-The following map allows you to assess the location where trials are planted.
+The following map allows you to assess the location where occurrences are planted.
 
 ```{r, results='asis'}
 if (is.null(result)){
@@ -404,7 +404,7 @@ if (is.null(result)){
             
             if(iType %in% c("environment_designation", "designation_environment",
                             "environment:designation", "designation:environment")){
-              print(htmltools::tagList(plotly::ggplotly(p + labs(x = "Environment")) %>% layout(xaxis = list(tickangle =-45),autosize = T, height = 800) %>% plotly::partial_bundle(type = "cartesian")))
+              print(htmltools::tagList(plotly::ggplotly(p + labs(x = "Environment")) %>% plotly::layout(xaxis = list(tickangle =-45),autosize = T, height = 800) %>% plotly::partial_bundle(type = "cartesian")))
             } else{
               print(htmltools::tagList(plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank())) %>% plotly::partial_bundle(type = "cartesian")))
             }
@@ -450,7 +450,7 @@ if (is.null(result)){
           
           if(input$boxplotMtaPredsType %in% c("environment_designation", "designation_environment",
                                               "environment:designation", "designation:environment")){
-            plotly::ggplotly(p + labs(x = "Environment")) %>% layout(xaxis = list(tickangle =-45),autosize = T, height = 800)
+            plotly::ggplotly(p + labs(x = "Environment")) %>% plotly::layout(xaxis = list(tickangle =-45),autosize = T, height = 800)
           } else{
             plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank()))
           }
@@ -568,9 +568,9 @@ if (is.null(result)){
           cat("\n\n#####", iFreq, "{.tabset .tabset-pills}       \n\n")
           if(iFreq == "with frequency distribution"){
             # combine plots
-            print(htmltools::tagList( plotly::subplot(plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.text.y = ggplot2::element_blank()) + geom_text(aes(label=Freq), size = 2)) , plotly::ggplotly(p2), nrows=1, shareY = FALSE, shareX = FALSE ) %>% layout(autosize = T, width = 1600) %>% plotly::partial_bundle(type = "cartesian")))
+            print(htmltools::tagList( plotly::subplot(plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.text.y = ggplot2::element_blank()) + geom_text(aes(label=Freq), size = 2)) , plotly::ggplotly(p2), nrows=1, shareY = FALSE, shareX = FALSE ) %>% plotly::layout(autosize = T, width = 1600) %>% plotly::partial_bundle(type = "cartesian")))
           } else{
-            print(htmltools::tagList(plotly::ggplotly(p + geom_text(aes(label=Freq), size = 3)) %>% layout(xaxis = list(tickangle =-45),autosize = T, height = 800) %>% plotly::partial_bundle(type = "cartesian")))
+            print(htmltools::tagList(plotly::ggplotly(p + geom_text(aes(label=Freq), size = 3)) %>% plotly::layout(xaxis = list(tickangle =-45),autosize = T, height = 800) %>% plotly::partial_bundle(type = "cartesian")))
           }
           
         }
@@ -636,9 +636,9 @@ if (is.null(result)){
           # combine plots
           ply1 <- plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.text.y = ggplot2::element_blank()) + geom_text(aes(label=Freq), size = 3)) 
           ply2 <- plotly::ggplotly(p2)
-          plotly::subplot(ply1, ply2, nrows=1, shareY = FALSE, shareX = FALSE ) %>% layout(autosize = T, width = 1600)
+          plotly::subplot(ply1, ply2, nrows=1, shareY = FALSE, shareX = FALSE ) %>% plotly::layout(autosize = T, width = 1600)
         } else{
-          plotly::ggplotly(p  + geom_text(aes(label=Freq))) %>% layout(xaxis = list(tickangle =-45),autosize = T, height = 800)
+          plotly::ggplotly(p  + geom_text(aes(label=Freq))) %>% plotly::layout(xaxis = list(tickangle =-45),autosize = T, height = 800)
         }
       } else{
         plotly::ggplotly(ggplot2::ggplot() + ggplot2::ggtitle("Combination not available"))
@@ -778,7 +778,7 @@ if (is.null(result)){
             # combine plots
             if(!is.null(wide2)){
               if(nrow(wide2) > 1){
-                print(htmltools::tagList( plotly::subplot(plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.text.y = ggplot2::element_blank()) + geom_text(aes(label=Freq), size = 2)) , plotly::ggplotly(p2), nrows=1, shareY = FALSE, shareX = FALSE ) %>% layout(autosize = T, width = 1600) %>% plotly::partial_bundle(type = "cartesian")))
+                print(htmltools::tagList( plotly::subplot(plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.text.y = ggplot2::element_blank()) + geom_text(aes(label=Freq), size = 2)) , plotly::ggplotly(p2), nrows=1, shareY = FALSE, shareX = FALSE ) %>% plotly::layout(autosize = T, width = 1600) %>% plotly::partial_bundle(type = "cartesian")))
               } else{
                 print(htmltools::tagList( plotly::subplot(plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.text.y = ggplot2::element_blank())) , plotly::ggplotly(p2), nrows=1, shareY = FALSE, shareX = FALSE ) %>% plotly::partial_bundle(type = "cartesian") ))
               }
@@ -789,7 +789,7 @@ if (is.null(result)){
           } else{
             if(!is.null(wide2)){
               if(nrow(wide2) > 1){
-                print(htmltools::tagList(plotly::ggplotly(p + geom_text(aes(label=Freq), size = 3)) %>% layout(xaxis = list(tickangle =-45),autosize = T, height = 800) %>% plotly::partial_bundle(type = "cartesian")))
+                print(htmltools::tagList(plotly::ggplotly(p + geom_text(aes(label=Freq), size = 3)) %>% plotly::layout(xaxis = list(tickangle =-45),autosize = T, height = 800) %>% plotly::partial_bundle(type = "cartesian")))
               }else{
                 print(htmltools::tagList(plotly::ggplotly(p) %>% plotly::partial_bundle(type = "cartesian")))
               }
@@ -866,7 +866,7 @@ if (is.null(result)){
           if(length(level3)>0){
             ply1 <- plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.text.y = ggplot2::element_blank()) + geom_text(aes(label=Freq), size = 3)) 
             ply2 <- plotly::ggplotly(p2)
-            plotly::subplot(ply1, ply2, nrows=1, shareY = FALSE, shareX = FALSE ) %>% layout(autosize = T, width = 1600)
+            plotly::subplot(ply1, ply2, nrows=1, shareY = FALSE, shareX = FALSE ) %>% plotly::layout(autosize = T, width = 1600)
           } else{
             ply1 <- plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.text.y = ggplot2::element_blank()))
             ply2 <- plotly::ggplotly(p2)
@@ -874,7 +874,7 @@ if (is.null(result)){
           }
         } else{
           if(length(level3)>0){
-            plotly::ggplotly(p  + geom_text(aes(label=Freq))) %>% layout(xaxis = list(tickangle =-45),autosize = T, height = 800)
+            plotly::ggplotly(p  + geom_text(aes(label=Freq))) %>% plotly::layout(xaxis = list(tickangle =-45),autosize = T, height = 800)
           } else{
             plotly::ggplotly(p)
           }
@@ -949,7 +949,7 @@ if (is.null(result)){
             # combine plots
             if(!is.null(wide2)){
               if(nrow(wide2) > 1){
-                print(htmltools::tagList( plotly::subplot(plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.text.y = ggplot2::element_blank()) + geom_text(aes(label=Freq), size = 2)) , plotly::ggplotly(p2), nrows=1, shareY = FALSE, shareX = FALSE ) %>% layout(autosize = T, width = 1600) %>% plotly::partial_bundle(type = "cartesian")))
+                print(htmltools::tagList( plotly::subplot(plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.text.y = ggplot2::element_blank()) + geom_text(aes(label=Freq), size = 2)) , plotly::ggplotly(p2), nrows=1, shareY = FALSE, shareX = FALSE ) %>% plotly::layout(autosize = T, width = 1600) %>% plotly::partial_bundle(type = "cartesian")))
               } else{
                 print(htmltools::tagList( plotly::subplot(plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.text.y = ggplot2::element_blank())) , plotly::ggplotly(p2), nrows=1, shareY = FALSE, shareX = FALSE ) %>% plotly::partial_bundle(type = "cartesian") ))
               }
@@ -960,7 +960,7 @@ if (is.null(result)){
           } else{
             if(!is.null(wide2)){
               if(nrow(wide2) > 1){
-                print(htmltools::tagList(plotly::ggplotly(p + geom_text(aes(label=Freq), size = 3)) %>% layout(xaxis = list(tickangle =-45),autosize = T, height = 800) %>% plotly::partial_bundle(type = "cartesian")))
+                print(htmltools::tagList(plotly::ggplotly(p + geom_text(aes(label=Freq), size = 3)) %>% plotly::layout(xaxis = list(tickangle =-45),autosize = T, height = 800) %>% plotly::partial_bundle(type = "cartesian")))
               }else{
                 print(htmltools::tagList(plotly::ggplotly(p) %>% plotly::partial_bundle(type = "cartesian")))
               }
@@ -1042,7 +1042,7 @@ if (is.null(result)){
           if(length(level3)>0){
             ply1 <- plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.text.y = ggplot2::element_blank()) + geom_text(aes(label=Freq), size = 3)) 
             ply2 <- plotly::ggplotly(p2)
-            plotly::subplot(ply1, ply2, nrows=1, shareY = FALSE, shareX = FALSE ) %>% layout(autosize = T, width = 1600)
+            plotly::subplot(ply1, ply2, nrows=1, shareY = FALSE, shareX = FALSE ) %>% plotly::layout(autosize = T, width = 1600)
           } else{
             ply1 <- plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.text.y = ggplot2::element_blank()))
             ply2 <- plotly::ggplotly(p2)
@@ -1050,7 +1050,7 @@ if (is.null(result)){
           }
         } else{
           if(length(level3)>0){
-            plotly::ggplotly(p  + geom_text(aes(label=Freq))) %>% layout(xaxis = list(tickangle =-45),autosize = T, height = 800)
+            plotly::ggplotly(p  + geom_text(aes(label=Freq))) %>% plotly::layout(xaxis = list(tickangle =-45),autosize = T, height = 800)
           } else{
             plotly::ggplotly(p)
           }
@@ -1699,11 +1699,11 @@ if (is.null(result)){
   dplyr::coalesce(!!!args)
   }
   
-  pred.mta.wide2_trait <- pred.mta.wide2 %>% select(c("designation", all_of(traits))) %>%
+  pred.mta.wide2_trait <- pred.mta.wide2 %>% dplyr::select(c("designation", dplyr::all_of(traits))) %>%
     group_by(designation) %>% 
     summarise(across(traits, coalesce_by_column)) 
   
-  pred.mta.wide2_meta <- pred.mta.wide2 %>% select(!all_of(traits)) %>%
+  pred.mta.wide2_meta <- pred.mta.wide2 %>% dplyr::select(!dplyr::all_of(traits)) %>%
     arrange(designation, entryType) %>% 
     group_by(designation) %>% 
     mutate(entryType2 = paste0(entryType, collapse = "#")) %>%
@@ -1855,13 +1855,13 @@ if (is.null(result)){
         if(iFreq == "with frequency distribution"){
           # combine plots
           if(!is.null(wideCorTrait2) & is.matrix(wideCorTrait2)){
-            print(htmltools::tagList( plotly::subplot(plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.text.y = ggplot2::element_blank()) + geom_text(aes(label=Freq), size = 2)) , plotly::ggplotly(p2), nrows=1, shareY = FALSE, shareX = FALSE ) %>% layout(autosize = T, width = 1600) %>% plotly::partial_bundle(type = "cartesian")))
+            print(htmltools::tagList( plotly::subplot(plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.text.y = ggplot2::element_blank()) + geom_text(aes(label=Freq), size = 2)) , plotly::ggplotly(p2), nrows=1, shareY = FALSE, shareX = FALSE ) %>% plotly::layout(autosize = T, width = 1600) %>% plotly::partial_bundle(type = "cartesian")))
           }else{
             print(htmltools::tagList( plotly::subplot(plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.text.y = ggplot2::element_blank())) , plotly::ggplotly(p2), nrows=1, shareY = FALSE, shareX = FALSE ) %>% plotly::partial_bundle(type = "cartesian") ))
           }
         } else{
           if(!is.null(wideCorTrait2) & is.matrix(wideCorTrait2)){
-            print(htmltools::tagList(plotly::ggplotly(p + geom_text(aes(label=Freq), size = 3)) %>% layout(xaxis = list(tickangle =-45),autosize = T, height = 800) %>% plotly::partial_bundle(type = "cartesian")))
+            print(htmltools::tagList(plotly::ggplotly(p + geom_text(aes(label=Freq), size = 3)) %>% plotly::layout(xaxis = list(tickangle =-45),autosize = T, height = 800) %>% plotly::partial_bundle(type = "cartesian")))
           }else{
             print(htmltools::tagList(plotly::ggplotly(p) %>% plotly::partial_bundle(type = "cartesian")))
           }
@@ -1922,7 +1922,7 @@ if (is.null(result)){
           if(!is.null(wideCorTrait2) & is.matrix(wideCorTrait2)){
             ply1 <- plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.text.y = ggplot2::element_blank()) + geom_text(aes(label=Freq), size = 3)) 
             ply2 <- plotly::ggplotly(p2)
-            plotly::subplot(ply1, ply2, nrows=1, shareY = FALSE, shareX = FALSE ) %>% layout(autosize = T, width = 1600)
+            plotly::subplot(ply1, ply2, nrows=1, shareY = FALSE, shareX = FALSE ) %>% plotly::layout(autosize = T, width = 1600)
           } else{
             ply1 <- plotly::ggplotly(p + ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.text.y = ggplot2::element_blank())) 
             ply2 <- plotly::ggplotly(p2)
@@ -1931,7 +1931,7 @@ if (is.null(result)){
           
         } else{
           if(!is.null(wideCorTrait2) & is.matrix(wideCorTrait2)){
-            plotly::ggplotly(p  + geom_text(aes(label=Freq))) %>% layout(xaxis = list(tickangle =-45),autosize = T, height = 800)
+            plotly::ggplotly(p  + geom_text(aes(label=Freq))) %>% plotly::layout(xaxis = list(tickangle =-45),autosize = T, height = 800)
           } else{
             plotly::ggplotly(p)
           }

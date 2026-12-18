@@ -38,7 +38,7 @@ mod_hybridityApp_ui <- function(id){
                                                       allows to use the genetic data to perform this QA/QC:"),
                                                   p(strong("Columns to define the expected genotypes.-"),"  columns that define the expected genotype."),
                                                   p(strong("Markers to be used.-")," selection of genetic markers to be used for the verification process. Markers can be filter according to their informativeness"),
-                                                  p(strong("Heteroygosity threshold"),"maximum allowed heterozygosity in parental genotypes"),
+                                                  p(strong("Heterozygosity threshold"),"maximum allowed heterozygosity in parental genotypes"),
                                                   p(strong("Match probability threshold"),"user-defined match probability thresholds for an individual to be classified as a true F1 or not"),
                                                   h2(strong("References")),
                                                   p("Tukey, J. W. (1977). Exploratory Data Analysis. Section 2C."),

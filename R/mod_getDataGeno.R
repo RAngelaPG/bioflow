@@ -75,7 +75,7 @@ geno_error_help <- function(e, fmt) {
       title = "Ploidy level too low",
       hints = c(
         sprintf("The file contains genotype calls with more allele copies than the <b>%s</b> ploidy you selected.", label),
-        "Raise the <b>Ploidity level</b> to match your organism, then load again."
+        "Raise the <b>Ploidy level</b> to match your organism, then load again."
       ),
       detail = msg
     ))
@@ -136,7 +136,7 @@ geno_error_help <- function(e, fmt) {
     title = sprintf("Could not load the %s file", label),
     hints = c(
       sprintf("Something went wrong while reading the file as <b>%s</b>.", label),
-      "The two most common causes are a mismatched <b>format</b> selector and an incorrect <b>ploidity level</b>.",
+      "The two most common causes are a mismatched <b>format</b> selector and an incorrect <b>ploidy level</b>.",
       "Your existing data has not been modified."
     ),
     detail = msg
@@ -543,7 +543,7 @@ mod_getDataGeno_server <-
               ploidity < 1 || ploidity != round(ploidity)) {
             geno_show_error(
               title = "Invalid ploidy level",
-              hints = "Select a valid <b>Ploidity level</b> before loading the file."
+              hints = "Select a valid <b>Ploidy level</b> before loading the file."
             )
             return(NULL)
           }

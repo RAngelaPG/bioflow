@@ -433,7 +433,7 @@ mod_getDataWeather_server <- function(id, map=NULL, data = NULL, res_auth=NULL){
             result$metadata$weather <- weather$metadata
             data(result)
 
-            cat("Weather data saved succesfully.")
+            cat("Weather data saved successfully.")
 
             output$preview_weather <- DT::renderDT({
               DT::datatable(

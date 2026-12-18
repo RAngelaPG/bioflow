@@ -33,7 +33,7 @@ mod_faqUsApp_ui <- function(id){
 
                             p(strong("Product development:"), "Complex target population of environments require the proper understanding of genotype by environment interactions,
                               and stability and sensitivity of materials to the different environmental conditions to be faced by the farmers. Biometrical genetics models
-                              can derive the sensititvity and stability of materials in few paramters and visualizations that guarantee the advacement of better and more stable products compared
+                              can derive the sensitivity and stability of materials in few parameters and visualizations that guarantee the advancement of better and more stable products compared
                               to classical approaches."),
 
                             p(strong("Trait discovery and introgression:"), "Biometrical genetics offer a variety of linear and non-linear models to identify genes behind traits of human interest.

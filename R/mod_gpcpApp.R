@@ -19,7 +19,7 @@ mod_gpcpApp_ui <- function(id){
                            tabPanel( div(icon("book"), "Information") ,
                                      br(),
                                      column(width = 6,
-                                            h1(strong(span("Genomic Prediction of Cross Peformance Module", tags$a(href="https://www.youtube.com/watch?v=LTiN7G6zCtM&list=PLZ0lafzH_UmclOPifjCntlMzysEB2_2wX&index=9", icon("youtube") , target="_blank"), style="color:darkcyan"))),
+                                            h1(strong(span("Genomic Prediction of Cross Performance Module", tags$a(href="https://www.youtube.com/watch?v=LTiN7G6zCtM&list=PLZ0lafzH_UmclOPifjCntlMzysEB2_2wX&index=9", icon("youtube") , target="_blank"), style="color:darkcyan"))),
                                             h2(strong("Data Status (wait to be displayed):")),
                                             uiOutput(ns("warningMessage")),
                                             tags$br(),

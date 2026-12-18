@@ -1,7 +1,7 @@
 ---
 title: "Single Occurrence Analysis Report"
 author: "Contact:<a href = 'https://github.com/Breeding-Analytics/bioflow' target = '_blank'>Breeding Analytics Team, OneCGIAR</a> breedinganalytics@cgiar.org"
-date: "November 10, 2026"  
+date: "December 18, 2026"  
 output: html_document
 params:
   toDownload: FALSE
@@ -34,7 +34,7 @@ Understanding these data features should allow the scientist to identify trait b
 
 
 
-No coordinates available. Skipping planting map.
+<!--html_preserve--><div class="plotly html-widget html-widget-output shiny-report-size shiny-report-theme html-fill-item" id="staApp_1-out6e0e6a74bccc6c22" style="width:100%;height:400px;"></div><!--/html_preserve-->
 
 ### Entries and traits by environment table
 
@@ -42,7 +42,7 @@ The following table allows to see how many locations had data for the different 
 
 <p>&nbsp;</p>
 
-<!--html_preserve--><div class="datatables html-widget html-widget-output shiny-report-size html-fill-item" id="staApp_1-out043154ee35d18f6e" style="width:100%;height:auto;"></div><!--/html_preserve-->
+<!--html_preserve--><div class="datatables html-widget html-widget-output shiny-report-size html-fill-item" id="staApp_1-out1a32378589f1d0d8" style="width:100%;height:auto;"></div><!--/html_preserve-->
 
 <p>&nbsp;</p>
 
@@ -55,19 +55,12 @@ The following table allows you to verify some quality metrics (KPIs) for the dif
 <!--html_preserve--><div class="form-group shiny-input-container">
 <label class="control-label" id="staApp_1-traitSta-label" for="staApp_1-traitSta">Trait to filter:</label>
 <div>
-<select id="staApp_1-traitSta" class="shiny-input-select"><option value="DTF" selected>DTF</option>
-<option value="DTM">DTM</option>
-<option value="FHB">FHB</option>
-<option value="GY">GY</option>
-<option value="NDVI">NDVI</option>
-<option value="PH">PH</option>
-<option value="RUST">RUST</option>
-<option value="TKW">TKW</option></select>
+<select id="staApp_1-traitSta" class="shiny-input-select"><option value="GY_MOI15_5_CMP_THA" selected>GY_MOI15_5_CMP_THA</option></select>
 <script type="application/json" data-for="staApp_1-traitSta" data-nonempty="">{"plugins":["selectize-plugin-a11y"]}</script>
 </div>
 </div><!--/html_preserve-->
 
-<!--html_preserve--><div class="datatables html-widget html-widget-output shiny-report-size html-fill-item" id="staApp_1-oute998c819f42b8b5d" style="width:100%;height:auto;"></div><!--/html_preserve-->
+<!--html_preserve--><div class="datatables html-widget html-widget-output shiny-report-size html-fill-item" id="staApp_1-out58daeef050aab4bb" style="width:100%;height:auto;"></div><!--/html_preserve-->
 
 <p>&nbsp;</p>
 
@@ -81,21 +74,14 @@ The following heatmaps allow you to inspect the spatial trends in the different 
 <!--html_preserve--><div class="form-group shiny-input-container">
 <label class="control-label" id="staApp_1-traitStaFieldView-label" for="staApp_1-traitStaFieldView">Trait to filter:</label>
 <div>
-<select id="staApp_1-traitStaFieldView" class="shiny-input-select"><option value="DTF" selected>DTF</option>
-<option value="DTM">DTM</option>
-<option value="FHB">FHB</option>
-<option value="GY">GY</option>
-<option value="NDVI">NDVI</option>
-<option value="PH">PH</option>
-<option value="RUST">RUST</option>
-<option value="TKW">TKW</option></select>
+<select id="staApp_1-traitStaFieldView" class="shiny-input-select"><option value="GY_MOI15_5_CMP_THA" selected>GY_MOI15_5_CMP_THA</option></select>
 <script type="application/json" data-for="staApp_1-traitStaFieldView" data-nonempty="">{"plugins":["selectize-plugin-a11y"]}</script>
 </div>
 </div><!--/html_preserve-->
 
 <div style = "width:auto; height:auto; overflow:auto">
 
-<!--html_preserve--><div class="plotly html-widget html-widget-output shiny-report-size shiny-report-theme html-fill-item" id="staApp_1-outa4d71b2fe2de27a8" style="width:100%;height:400px;"></div><!--/html_preserve-->
+<!--html_preserve--><div class="plotly html-widget html-widget-output shiny-report-size shiny-report-theme html-fill-item" id="staApp_1-out43eeac19ea68ba82" style="width:100%;height:400px;"></div><!--/html_preserve-->
 
 </div>
 
@@ -110,21 +96,14 @@ This barplot allows you to see the variance components values and ratios for the
 <!--html_preserve--><div class="form-group shiny-input-container">
 <label class="control-label" id="staApp_1-traitSta0-label" for="staApp_1-traitSta0">Trait to filter:</label>
 <div>
-<select id="staApp_1-traitSta0" class="shiny-input-select"><option value="DTF" selected>DTF</option>
-<option value="DTM">DTM</option>
-<option value="FHB">FHB</option>
-<option value="GY">GY</option>
-<option value="NDVI">NDVI</option>
-<option value="PH">PH</option>
-<option value="RUST">RUST</option>
-<option value="TKW">TKW</option></select>
+<select id="staApp_1-traitSta0" class="shiny-input-select"><option value="GY_MOI15_5_CMP_THA" selected>GY_MOI15_5_CMP_THA</option></select>
 <script type="application/json" data-for="staApp_1-traitSta0" data-nonempty="">{"plugins":["selectize-plugin-a11y"]}</script>
 </div>
 </div><!--/html_preserve-->
 
 <div style = "width:auto; height:auto; overflow:auto">
 
-<!--html_preserve--><div class="plotly html-widget html-widget-output shiny-report-size shiny-report-theme html-fill-item" id="staApp_1-out9c7becd0749a2844" style="width:100%;height:400px;"></div><!--/html_preserve-->
+<!--html_preserve--><div class="plotly html-widget html-widget-output shiny-report-size shiny-report-theme html-fill-item" id="staApp_1-out2ff5acbe45777a35" style="width:100%;height:400px;"></div><!--/html_preserve-->
 
 </div>
 
@@ -138,7 +117,9 @@ This barplot allows you to see the variance components values and ratios for the
 <div>
 <select id="staApp_1-parameterMetrics" class="shiny-input-select"><option value="mean_designation" selected>mean_designation</option>
 <option value="plotH2_designation">plotH2_designation</option>
-<option value="r2_designation">r2_designation</option></select>
+<option value="r2_designation">r2_designation</option>
+<option value="rhoCol_designation">rhoCol_designation</option>
+<option value="rhoRow_designation">rhoRow_designation</option></select>
 <script type="application/json" data-for="staApp_1-parameterMetrics" data-nonempty="">{"plugins":["selectize-plugin-a11y"]}</script>
 </div>
 </div>
@@ -151,32 +132,14 @@ This barplot allows you to see the variance components values and ratios for the
 <option value="environment" selected>environment</option>
 <option value="trait">trait</option>
 </optgroup>
-<optgroup label="per trait">
-<option value="DTF">DTF</option>
-<option value="DTM">DTM</option>
-<option value="FHB">FHB</option>
-<option value="GY">GY</option>
-<option value="NDVI">NDVI</option>
-<option value="PH">PH</option>
-<option value="RUST">RUST</option>
-<option value="TKW">TKW</option>
-</optgroup>
+<option value="GY_MOI15_5_CMP_THA">per trait</option>
 <optgroup label="per environment">
-<option value="env2022_Ethiopia">env2022_Ethiopia</option>
-<option value="env2022_India">env2022_India</option>
-<option value="env2022_Nepal">env2022_Nepal</option>
-<option value="env2022_Obregon">env2022_Obregon</option>
-<option value="env2022_Toluca">env2022_Toluca</option>
-<option value="env2023_Ethiopia">env2023_Ethiopia</option>
-<option value="env2023_India">env2023_India</option>
-<option value="env2023_Nepal">env2023_Nepal</option>
-<option value="env2023_Obregon">env2023_Obregon</option>
-<option value="env2023_Toluca">env2023_Toluca</option>
-<option value="env2024_Ethiopia">env2024_Ethiopia</option>
-<option value="env2024_India">env2024_India</option>
-<option value="env2024_Nepal">env2024_Nepal</option>
-<option value="env2024_Obregon">env2024_Obregon</option>
-<option value="env2024_Toluca">env2024_Toluca</option>
+<option value="envAguaFriaPuebla2023">envAguaFriaPuebla2023</option>
+<option value="envAguaFriaPuebla2025">envAguaFriaPuebla2025</option>
+<option value="envCualiacanSinaloaFundacionProduceSinaloaAC">envCualiacanSinaloaFundacionProduceSinaloaAC</option>
+<option value="envLosMochisAhomeSinaloa">envLosMochisAhomeSinaloa</option>
+<option value="envPuertoVallartaJalisco">envPuertoVallartaJalisco</option>
+<option value="envSanJuandeAbajoNayarit">envSanJuandeAbajoNayarit</option>
 </optgroup></select>
 <script type="application/json" data-for="staApp_1-parameterMetricsBy" data-nonempty="">{"plugins":["selectize-plugin-a11y"]}</script>
 </div>
@@ -186,13 +149,13 @@ This barplot allows you to see the variance components values and ratios for the
 </div><!--/html_preserve-->
 <p>&nbsp;</p>
 
-The following barplot is designed to provide a high-level view of estimated parameters such as reliability, heritabiliy, coefficient of variation and others.
+The following barplot is designed to provide a high-level view of estimated parameters such as reliability, heritability, coefficient of variation and others.
 
 <p>&nbsp;</p>
 
 <div style = "width:auto; height:auto; overflow:auto">
 
-<!--html_preserve--><div class="plotly html-widget html-widget-output shiny-report-size shiny-report-theme html-fill-item" id="staApp_1-out5360a9ebd9e6e235" style="width:100%;height:400px;"></div><!--/html_preserve-->
+<!--html_preserve--><div class="plotly html-widget html-widget-output shiny-report-size shiny-report-theme html-fill-item" id="staApp_1-out232eaa8a478b97da" style="width:100%;height:400px;"></div><!--/html_preserve-->
 
 </div>
 
@@ -200,12 +163,12 @@ The following barplot is designed to provide a high-level view of estimated para
 
 This section aims to provide the modeling table for the analysis in order to keep track of which environments were used in the analysis, what was the final model used for each trait and other potentially important parameters for future reference.
 
-<!--html_preserve--><div class="datatables html-widget html-widget-output shiny-report-size html-fill-item" id="staApp_1-outef5e3ae858d98bba" style="width:100%;height:auto;"></div><!--/html_preserve-->
+<!--html_preserve--><div class="datatables html-widget html-widget-output shiny-report-size html-fill-item" id="staApp_1-out163c1195423ab789" style="width:100%;height:auto;"></div><!--/html_preserve-->
 
 
 ### Predictions
 
-The adjusted means in the following visuualizations are the result of fitting a experimental-design agnostic mixed model where everything that can be fitted will be fitted in order to remove as much spatial noise as possible. That means that if a trial has block and incomplete block information both will be fitted. If the trial has also row and column information it will also be fitted together with a spatial kernel (Rodriguez-Alvarez et al., 2018). These table of adjusted means will be used as input information for the multi occurrence analysis. We recommend you to don't take any selection decision at this point and wait until the multi occurrence analysis is fitted.
+The adjusted means in the following visualizations are the result of fitting a experimental-design agnostic mixed model where everything that can be fitted will be fitted in order to remove as much spatial noise as possible. That means that if a trial has block and incomplete block information both will be fitted. If the trial has also row and column information it will also be fitted together with a spatial kernel (Rodriguez-Alvarez et al., 2018). These table of adjusted means will be used as input information for the multi occurrence analysis. We recommend you to don't take any selection decision at this point and wait until the multi occurrence analysis is fitted.
 
 The following table allows you to check the trait by environment adjusted means for the different individuals in wide format.
 
@@ -214,26 +177,17 @@ The following table allows you to check the trait by environment adjusted means 
 <!--html_preserve--><div class="form-group shiny-input-container">
 <label class="control-label" id="staApp_1-envSta-label" for="staApp_1-envSta">Environment to filter:</label>
 <div>
-<select id="staApp_1-envSta" class="shiny-input-select"><option value="env2022_Ethiopia" selected>env2022_Ethiopia</option>
-<option value="env2022_India">env2022_India</option>
-<option value="env2022_Nepal">env2022_Nepal</option>
-<option value="env2022_Obregon">env2022_Obregon</option>
-<option value="env2022_Toluca">env2022_Toluca</option>
-<option value="env2023_Ethiopia">env2023_Ethiopia</option>
-<option value="env2023_India">env2023_India</option>
-<option value="env2023_Nepal">env2023_Nepal</option>
-<option value="env2023_Obregon">env2023_Obregon</option>
-<option value="env2023_Toluca">env2023_Toluca</option>
-<option value="env2024_Ethiopia">env2024_Ethiopia</option>
-<option value="env2024_India">env2024_India</option>
-<option value="env2024_Nepal">env2024_Nepal</option>
-<option value="env2024_Obregon">env2024_Obregon</option>
-<option value="env2024_Toluca">env2024_Toluca</option></select>
+<select id="staApp_1-envSta" class="shiny-input-select"><option value="envAguaFriaPuebla2023" selected>envAguaFriaPuebla2023</option>
+<option value="envAguaFriaPuebla2025">envAguaFriaPuebla2025</option>
+<option value="envCualiacanSinaloaFundacionProduceSinaloaAC">envCualiacanSinaloaFundacionProduceSinaloaAC</option>
+<option value="envLosMochisAhomeSinaloa">envLosMochisAhomeSinaloa</option>
+<option value="envPuertoVallartaJalisco">envPuertoVallartaJalisco</option>
+<option value="envSanJuandeAbajoNayarit">envSanJuandeAbajoNayarit</option></select>
 <script type="application/json" data-for="staApp_1-envSta" data-nonempty="">{"plugins":["selectize-plugin-a11y"]}</script>
 </div>
 </div><!--/html_preserve-->
 
-<!--html_preserve--><div class="datatables html-widget html-widget-output shiny-report-size html-fill-item" id="staApp_1-out8e2de658697bed96" style="width:100%;height:auto;"></div><!--/html_preserve-->
+<!--html_preserve--><div class="datatables html-widget html-widget-output shiny-report-size html-fill-item" id="staApp_1-out2d2fc84371c46b43" style="width:100%;height:auto;"></div><!--/html_preserve-->
 
 <p>&nbsp;</p>
 
@@ -244,21 +198,14 @@ The following boxplot allows you to see the distribution of predicted values by 
 <!--html_preserve--><div class="form-group shiny-input-container">
 <label class="control-label" id="staApp_1-traitStaBox-label" for="staApp_1-traitStaBox">Trait to filter:</label>
 <div>
-<select id="staApp_1-traitStaBox" class="shiny-input-select"><option value="DTF" selected>DTF</option>
-<option value="DTM">DTM</option>
-<option value="FHB">FHB</option>
-<option value="GY">GY</option>
-<option value="NDVI">NDVI</option>
-<option value="PH">PH</option>
-<option value="RUST">RUST</option>
-<option value="TKW">TKW</option></select>
+<select id="staApp_1-traitStaBox" class="shiny-input-select"><option value="GY_MOI15_5_CMP_THA" selected>GY_MOI15_5_CMP_THA</option></select>
 <script type="application/json" data-for="staApp_1-traitStaBox" data-nonempty="">{"plugins":["selectize-plugin-a11y"]}</script>
 </div>
 </div><!--/html_preserve-->
 
 <div style = "width:auto; height:auto; overflow:auto">
 
-<!--html_preserve--><div class="plotly html-widget html-widget-output shiny-report-size shiny-report-theme html-fill-item" id="staApp_1-out558b5da0075402da" style="width:100%;height:400px;"></div><!--/html_preserve-->
+<!--html_preserve--><div class="plotly html-widget html-widget-output shiny-report-size shiny-report-theme html-fill-item" id="staApp_1-outbadb243fbd57feaa" style="width:100%;height:400px;"></div><!--/html_preserve-->
 
 </div>
 
@@ -274,14 +221,7 @@ In the following plot you can observe the comparison between the top 30 designat
 <div class="form-group shiny-input-container">
 <label class="control-label" id="staApp_1-traitStaComp-label" for="staApp_1-traitStaComp">Trait to filter:</label>
 <div>
-<select id="staApp_1-traitStaComp" class="shiny-input-select"><option value="DTF" selected>DTF</option>
-<option value="DTM">DTM</option>
-<option value="FHB">FHB</option>
-<option value="GY">GY</option>
-<option value="NDVI">NDVI</option>
-<option value="PH">PH</option>
-<option value="RUST">RUST</option>
-<option value="TKW">TKW</option></select>
+<select id="staApp_1-traitStaComp" class="shiny-input-select"><option value="GY_MOI15_5_CMP_THA" selected>GY_MOI15_5_CMP_THA</option></select>
 <script type="application/json" data-for="staApp_1-traitStaComp" data-nonempty="">{"plugins":["selectize-plugin-a11y"]}</script>
 </div>
 </div>
@@ -290,21 +230,12 @@ In the following plot you can observe the comparison between the top 30 designat
 <div class="form-group shiny-input-container">
 <label class="control-label" id="staApp_1-traitStaCompEnv-label" for="staApp_1-traitStaCompEnv">Environment to filter:</label>
 <div>
-<select id="staApp_1-traitStaCompEnv" class="shiny-input-select"><option value="env2022_Ethiopia" selected>env2022_Ethiopia</option>
-<option value="env2022_India">env2022_India</option>
-<option value="env2022_Nepal">env2022_Nepal</option>
-<option value="env2022_Obregon">env2022_Obregon</option>
-<option value="env2022_Toluca">env2022_Toluca</option>
-<option value="env2023_Ethiopia">env2023_Ethiopia</option>
-<option value="env2023_India">env2023_India</option>
-<option value="env2023_Nepal">env2023_Nepal</option>
-<option value="env2023_Obregon">env2023_Obregon</option>
-<option value="env2023_Toluca">env2023_Toluca</option>
-<option value="env2024_Ethiopia">env2024_Ethiopia</option>
-<option value="env2024_India">env2024_India</option>
-<option value="env2024_Nepal">env2024_Nepal</option>
-<option value="env2024_Obregon">env2024_Obregon</option>
-<option value="env2024_Toluca">env2024_Toluca</option></select>
+<select id="staApp_1-traitStaCompEnv" class="shiny-input-select"><option value="envAguaFriaPuebla2023" selected>envAguaFriaPuebla2023</option>
+<option value="envAguaFriaPuebla2025">envAguaFriaPuebla2025</option>
+<option value="envCualiacanSinaloaFundacionProduceSinaloaAC">envCualiacanSinaloaFundacionProduceSinaloaAC</option>
+<option value="envLosMochisAhomeSinaloa">envLosMochisAhomeSinaloa</option>
+<option value="envPuertoVallartaJalisco">envPuertoVallartaJalisco</option>
+<option value="envSanJuandeAbajoNayarit">envSanJuandeAbajoNayarit</option></select>
 <script type="application/json" data-for="staApp_1-traitStaCompEnv" data-nonempty="">{"plugins":["selectize-plugin-a11y"]}</script>
 </div>
 </div>
@@ -314,7 +245,7 @@ In the following plot you can observe the comparison between the top 30 designat
 
 <div style = "width:auto; height:auto; overflow:auto">
 
-<!--html_preserve--><div class="plotly html-widget html-widget-output shiny-report-size shiny-report-theme html-fill-item" id="staApp_1-outec97d1c2a81a3931" style="width:100%;height:400px;"></div><!--/html_preserve-->
+<!--html_preserve--><div class="plotly html-widget html-widget-output shiny-report-size shiny-report-theme html-fill-item" id="staApp_1-out7c95fd784f297ebc" style="width:100%;height:400px;"></div><!--/html_preserve-->
 
 </div>
 
@@ -330,14 +261,7 @@ The following plot aims to show the correlation between BLUEs or BLUPs (dependin
 <div class="form-group shiny-input-container">
 <label class="control-label" id="staApp_1-traitStaCor-label" for="staApp_1-traitStaCor">Trait to filter:</label>
 <div>
-<select id="staApp_1-traitStaCor" class="shiny-input-select"><option value="DTF" selected>DTF</option>
-<option value="DTM">DTM</option>
-<option value="FHB">FHB</option>
-<option value="GY">GY</option>
-<option value="NDVI">NDVI</option>
-<option value="PH">PH</option>
-<option value="RUST">RUST</option>
-<option value="TKW">TKW</option></select>
+<select id="staApp_1-traitStaCor" class="shiny-input-select"><option value="GY_MOI15_5_CMP_THA" selected>GY_MOI15_5_CMP_THA</option></select>
 <script type="application/json" data-for="staApp_1-traitStaCor" data-nonempty="">{"plugins":["selectize-plugin-a11y"]}</script>
 </div>
 </div>
@@ -357,7 +281,7 @@ The following plot aims to show the correlation between BLUEs or BLUPs (dependin
 
 <div style = "width:auto; height:auto; overflow:auto">
 
-<!--html_preserve--><div class="plotly html-widget html-widget-output shiny-report-size shiny-report-theme html-fill-item" id="staApp_1-outeb8ffcaa9232128f" style="width:100%;height:400px;"></div><!--/html_preserve-->
+<!--html_preserve--><div class="plotly html-widget html-widget-output shiny-report-size shiny-report-theme html-fill-item" id="staApp_1-outdbe81f0fa87077e3" style="width:100%;height:400px;"></div><!--/html_preserve-->
 </div>
 
 ### References of methods used

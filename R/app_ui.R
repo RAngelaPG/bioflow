@@ -93,8 +93,9 @@ app_ui <- function(request) {
       tags$style(type="text/css", "#inline label{ display: table-cell; text-align: center; vertical-align: middle; }
                 #inline .form-group { display: table-row;}"),
       tags$script(HTML("
+      // Phenotype QA/QC: navigation requests go through the server so the step order is enforced
       Shiny.addCustomMessageHandler('go_to_phen_tab', function(tab) {
-        $('#PhenQA_tabs').find('a[data-value=\"' + tab + '\"]').tab('show');
+        Shiny.setInputValue('qaPhenoGoTo', tab, {priority: 'event'});
       });
     "))
     ),
@@ -165,11 +166,8 @@ app_ui <- function(request) {
                  tabPanel(strong("DATA QUALITY CHECK"), mod_sectionInfoQAApp_ui("sectionInfoQAApp_1") ),
                  #tabPanel(div(icon("soap"), "Phenotype QA/QC (", icon("seedling"),")" ), mod_qaPhenoApp_ui("qaPhenoApp_1") ),
                 tabPanel(div(icon("soap"), "Phenotype QA/QC (", icon("seedling"),")"), value = "PhenApp_tab",
-                          navlistPanel(id = "PhenQA_tabs","Steps:", widths = c(1, 11),
-                                       tabPanel(div(icon("soap"), "1) Data consistency (", icon("seedling"),")"), mod_qaDataConsistApp_ui("qaDataConsistApp_1") ),
-                                       tabPanel(div(icon("soap"), "2) Missingness (", icon("seedling"),")"), value="PhenMissApp_tab",mod_qaDataMissApp_ui("qaDataMissApp_1") ),
-                                       tabPanel(div(icon("soap"), "3) Experimental Design (", icon("seedling"),")"), value="PhenExpApp_tab",mod_qaDataExpDesignApp_ui("qaDataExpDesignApp_1") )
-                          )
+                          # guided workflow: stepper (1 -> 2 -> 3) + hidden tabset with the three modules (R/fct_qaPhenoWorkflow.R)
+                          qaPhenoWorkflow_ui()
                  ),
 				tabPanel(div(icon("soap"), "Genotype QA/QC (", icon("dna"), ")" ), mod_qaGenoApp_ui("qaGenoApp_1") ),
                  tabPanel(div(icon("soap"), "Pedigree QA/QC (", icon("network-wired"),")"), value = "qaPed_tab",

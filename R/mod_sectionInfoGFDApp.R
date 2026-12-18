@@ -23,7 +23,7 @@ mod_sectionInfoGFDApp_ui <- function(id){
                                                 multiple things such as 1) link markers to traits of interest to do faster selection,
                                                   2) identify/distinguish quickly an individual not belonging to a genetic group (e.g., hybridity test)
                                                   or 3) recover a genetic background quickly by using flanking markers. All these type of methodologies
-                                                  leverage from our current understanding of gene segregation and frecuencies."),
+                                                  leverage from our current understanding of gene segregation and frequencies."),
                                                 img(src = " www/geneflow.jpg", height = 300, width = 700), # add an image
                                                 p("Cavalli-Sforza, L. L. (1966). Population structure and human evolution. Proceedings of the Royal Society of London. Series B. Biological Sciences, 164(995), 362-379."),
                                                 p("Image taken from https://en.m.wikipedia.org/wiki/File:Gene_flow.jpg"),

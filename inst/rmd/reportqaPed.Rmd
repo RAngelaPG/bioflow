@@ -624,7 +624,7 @@ if (is.null(result)){
             fig<-plotly::plot_ly(df,x = ~col,y = ~row,z = ~CategoryN,type = "heatmap",colorscale = colorv,
                 showscale = FALSE,text = ~paste0(designation,"<br>",Status),hoverinfo = "text"
                 ) %>%
-                layout(title = list(text = paste0("Batch: ",unique(df$batch)," | Plate: ",unique(df$plate)),x = 0.5))
+                plotly::layout(title = list(text = paste0("Batch: ",unique(df$batch)," | Plate: ",unique(df$plate)),x = 0.5))
                 print(htmltools::tagList(fig))
           }
        }
@@ -655,7 +655,7 @@ if (is.null(result)){
             fig<-plotly::plot_ly(df,x = ~col,y = ~row,z = ~CategoryN,type = "heatmap",colorscale = colorv,
                 showscale = FALSE,text = ~paste0(designation,"<br>",Status),hoverinfo = "text"
                 ) %>%
-                layout(title = list(text = paste0("Batch: ",unique(df$batch)," | Plate: ",unique(df$plate)),x = 0.5))
+                plotly::layout(title = list(text = paste0("Batch: ",unique(df$batch)," | Plate: ",unique(df$plate)),x = 0.5))
                 fig
           }
         })

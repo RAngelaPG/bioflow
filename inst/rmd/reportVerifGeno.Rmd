@@ -114,13 +114,13 @@ suppressWarnings(tryCatch({
 
 9. OUTPUT: Average score of markers used in the analysis for each cross (AvgScore)
 
-10. OUTPUT: Status of F1 invididuals (GOOD, QUESTIONABLE, BAD, PARENT FAIL, NO GENO DATA)
+10. OUTPUT: Status of F1 individuals (GOOD, QUESTIONABLE, BAD, PARENT FAIL, NO GENO DATA)
 
 This qa/qc module allows users to identify which F1 individuals should be considered a TRUE F1 (GOOD), which ones should be investigated further (QUESTIONABLE) and which ones are not TRUE F1s (BAD). 
 
 This dashboard also helps users to identify problems in the input data with flags to identify PARENT FAIL due to lack of pedigree information (HasPed), due to one of the parents not passing the heterozygosity threshold (parHetFilter) or due to one of the parents having no genotypic information (ParentHasGeno).
 
-Additionally, ungenotyped F1 indviduals are also flagged (HasGeno / NO GENO DATA).
+Additionally, ungenotyped F1 individuals are also flagged (HasGeno / NO GENO DATA).
 
 #### F1 or self? (Warning column)
 

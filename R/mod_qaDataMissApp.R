@@ -21,102 +21,106 @@ mod_qaDataMissApp_ui  <- function(id){
                                        h2(strong("Data Status (wait to be displayed):")),
                                        uiOutput(ns("warningMessage")),
                                        tags$br(),
-                                       shinyWidgets::prettySwitch( inputId = ns('launch'), label = "Load example dataset", status = "success"),
+                                       # example data is loaded only in Step 1 (Data consistency) to keep the guided workflow consistent
                                        tags$br(),
                                        img(src = "www/missd.png", height = 375, width = 450) # add an image
                                 ),
                                 column(width = 6,
                                        tags$body(
                                          h2(strong("Details")),
-                                         p("The Missingness module identifies and summarizes missing information in phenotypic trial data across experimental 
+                                         p("The Missingness module identifies and summarizes missing information in phenotypic occurrence data across experimental 
                                            design variables and traits. It evaluates missingness by environment, replication, and block, detects potential 
                                            missingness patterns, and flags critical missing information that may affect downstream analyses. Users can review 
                                            records with missing values and distinguish observations intended for genomic prediction from records that should be 
                                            excluded from statistical analyses. The module generates warnings and summaries to support the preparation of an 
-                                           analysis-ready dataset before Single Trial and Multi-Environment Analysis."),
+                                           analysis-ready dataset before the Single Occurrence (SOA) and Multi Occurrence Analysis."),
                                          h2(strong("Software used")),
                                          p("R Core Team (2021). R: A language and environment for statistical computing. R Foundation for Statistical Computing,
                                             Vienna, Austria. URL https://www.R-project.org/.")
                                        )
                                 ),
                        ),
-                       tabPanel(div(icon("arrow-right-to-bracket"), "Input steps"),
+                       tabPanel(div(icon("arrow-right-to-bracket"), "Input steps"), value = "inputTabs",
+                                tags$head(tags$style(HTML("
+                                  .miss-cards { display:flex; gap:12px; flex-wrap:wrap; margin:10px 0 6px 0; }
+                                  .miss-card { flex:1 1 180px; border-radius:8px; padding:10px 14px; border:1px solid #ddd; background:#fafafa; }
+                                  .miss-card .miss-num { font-size:26px; font-weight:bold; line-height:1.1; }
+                                  .miss-card .miss-lab { font-size:12px; color:#555; }
+                                  .miss-card.ok   { border-left:6px solid #2e7d32; }
+                                  .miss-card.warn { border-left:6px solid #ef6c00; }
+                                  .miss-card.high { border-left:6px solid #c62828; }
+                                  .miss-legend span { display:inline-block; padding:1px 8px; margin-right:6px; border-radius:3px; font-size:12px; }
+                                "))),
                                 tabsetPanel(
-                                  tabPanel(div(  icon("dice-one"), "Trait missingness", icon("arrow-right") ), # icon = icon("dice-one"),
+                                  # ---------------------------------------------------------------
+                                  # 1) Overview: one summary + one Environment x Trait matrix
+                                  # ---------------------------------------------------------------
+                                  tabPanel(div(icon("dice-one"), "Overview", icon("arrow-right")),
                                            br(),
-                                           h4("Percent of missing by Environment × Trait",style = "color: #008000; font-weight: bold;"),
-                                           helpText(HTML("
-                                            <p>This table acts as a <strong>Data Quality Matrix</strong>. It displays the percentage of missing values (data gaps) 
-                                            for each specific characteristic (Trait) for each different testing Environment.</p><ul>
-                                            <li><strong>0% (White/Low):</strong> Perfect data collection. Every data point was recorded.</li>
-                                            <li><strong>30% (High):</strong> No measurements could be taken for that trait in that environment.</li></ul>
-                                            <p><em>Use this to identify which field sites or traits suffered from logistical issues, weather damage, or sensor failures.</em></p>"
-                                           )),
-                                           DT::DTOutput(ns("env_trait_table")),
+                                           uiOutput(ns("miss_cards")),
+                                           uiOutput(ns("warnings")),
+                                           h4("Percent of missing values by Environment × Trait", style = "color: #008000; font-weight: bold;"),
+                                           helpText(HTML("Each cell is the % of plots without a value for that trait in that environment (values tagged as impossible in Step 1 count as missing).
+                                                          The last row (<strong>ALL</strong>) is the overall % per trait and the last column is the average per environment.")),
+                                           div(class = "miss-legend",
+                                               span(style = "background:#ffffff; border:1px solid #ccc;", "0%"),
+                                               span(style = "background:#fff3cd;", "< 10%"),
+                                               span(style = "background:#ffcc80;", "10 - 30% (warning)"),
+                                               span(style = "background:#ef9a9a;", "≥ 30% (high)")),
                                            br(),
-                                           h4("Overall trait missingness",style = "color: #008000; font-weight: bold;"),
-                                           helpText(HTML("
-                                            <p>This table acts as a <strong>Data Quality Matrix</strong>. It displays the percentage of missing values (data gaps) 
-                                            for each specific characteristic (Trait) across different testing Environment.</p><ul>
-                                            <li><strong>0% (White/Low):</strong> Perfect data collection. Every data point was recorded.</li>
-                                            <li><strong>30% (High):</strong> No measurements could be taken for that trait.</li></ul>
-                                            <p><em>Use this to identify which field sites or traits suffered from logistical issues, weather damage, or sensor failures.</em></p>"
-                                           )),
-                                           DT::DTOutput(ns("trait_table"))
+                                           DT::DTOutput(ns("env_trait_matrix"))
                                   ),
-                                  tabPanel(div(  icon("dice-two"), "Missingness patterns", icon("arrow-right") ), # icon = icon("dice-one"),
+                                  # ---------------------------------------------------------------
+                                  # 2) Design detail: where inside the environments the gaps are
+                                  # ---------------------------------------------------------------
+                                  tabPanel(div(icon("dice-two"), "Design detail (optional)", icon("arrow-right")),
                                            br(),
-                                           h4("Missing data in the experimental design",style = "color: #008000; font-weight: bold;"),
-                                           helpText(HTML("
-                                            <p>This table acts as a <strong>Data Quality Matrix</strong>. It displays the percentage of missing values (data gaps) 
-                                            for each specific characteristic (Trait) for each different testing Environment and the potential design variables that affect the next analysis.</p><ul>
-                                            <li><strong>0% (White/Low):</strong> Perfect data collection. Every data point was recorded.</li>
-                                            <li><strong>30% (High):</strong> No measurements could be taken for that trait.</li></ul>"
-                                           )),
-                                           DT::DTOutput(ns("design_trait_table")),
-                                           br(),
-                                           h4("Affected observations",style = "color: #008000; font-weight: bold;"),
-                                           helpText(HTML("
-                                            <p>This table display the potential design variables that are complete missing.</p>"
-                                           )),
-                                           DT::DTOutput(ns("design_rows"))
-                                  ), 
-                                  tabPanel(div(  icon("dice-three"), "Review & keep", icon("arrow-right") ), # icon = icon("dice-one"),
-                                           br(),
-                                           uiOutput( ns("warnings")),
-                                           h4("Unphenotyped individuals",style = "color: #008000; font-weight: bold;"),
-                                           helpText(HTML("
-                                            <p>The individual designation that are complete missing in all the traits appears in the next table, 
-                                                         if you have marker information or enought data for keep, please check the box.</p>"
-                                           )),
-                                           checkboxInput(ns("enable_gp"),"Keep selected individuals for genomic prediction",value = FALSE),
-                                           br(),
-                                           DT::DTOutput(ns("unphenotyped_table")),
-                                           br(),
-                                           h4("Environments to keep",style = "color: #008000; font-weight: bold;"),
-                                           helpText(HTML("
-                                            <p>According to the missing rules, next environments will keep to the next analysis.</p>"
-                                           )),
-                                           checkboxGroupInput(ns("keep_environments"), NULL,choices = NULL),
-                                           h4("Traits to keep", style = "color: #008000; font-weight: bold;"),
-                                           helpText(HTML("
-                                            <p>According to the missing rules, next traits will keep to the next analysis.</p>"
-                                           )),
-                                           checkboxGroupInput(ns("keep_traits"), NULL, choices = NULL)
+                                           h4("Missing design information", style = "color: #008000; font-weight: bold;"),
+                                           helpText("Design columns (rep, block, row, column, ...) with empty values. Records without design information can affect the Single Occurrence Analysis (SOA)."),
+                                           DT::DTOutput(ns("design_table")),
+                                           shinydashboard::box(width = 12, status = "success", solidHeader = TRUE, collapsible = TRUE, collapsed = TRUE,
+                                                               title = "Affected records (click '+' to open)",
+                                                               DT::DTOutput(ns("design_rows"))),
+                                           h4("Missingness by replicate / block", style = "color: #008000; font-weight: bold;"),
+                                           helpText("Only the replicate/block combinations that have missing values are shown. Use it to locate gaps inside an environment."),
+                                           selectInput(ns("design_trait_sel"), "Trait", choices = NULL),
+                                           DT::DTOutput(ns("design_trait_table"))
                                   ),
-                                  tabPanel("Run analysis", icon = icon("dice-four"),
+                                  # ---------------------------------------------------------------
+                                  # 3) Decide & apply
+                                  # ---------------------------------------------------------------
+                                  tabPanel(div(icon("dice-three"), "Decide & apply"),
                                            br(),
-                                           column(width=12,style = "background-color:grey; color: #FFFFFF",
-                                                  column(width=3, tags$div(textInput(ns("analysisIdName"), label = tags$span(
-                                                    "Analysis Name (optional)", tags$i( class = "glyphicon glyphicon-info-sign", style = "color:#FFFFFF",
-                                                                                        title = "An optional name for the analysis besides the timestamp if desired.") ), #width = "100%",
-                                                    placeholder = "(optional name)") ) ),
-                                                  column(width=3,
+                                           helpText("Choose what goes to the next steps. Everything is kept by default; items flagged as high missingness (≥ 30%) are marked with ⚠."),
+                                           fluidRow(
+                                             column(width = 6,
+                                                    h4("Environments to keep", style = "color: #008000; font-weight: bold;"),
+                                                    actionLink(ns("env_all"), "Select all"), " | ",
+                                                    actionLink(ns("env_drop_high"), "Uncheck high-missingness environments"),
+                                                    checkboxGroupInput(ns("keep_environments"), NULL, choices = character(0))
+                                             ),
+                                             column(width = 6,
+                                                    h4("Traits to keep", style = "color: #008000; font-weight: bold;"),
+                                                    actionLink(ns("trait_all"), "Select all"), " | ",
+                                                    actionLink(ns("trait_drop_high"), "Uncheck high-missingness traits"),
+                                                    checkboxGroupInput(ns("keep_traits"), NULL, choices = character(0))
+                                             )
+                                           ),
+                                           uiOutput(ns("unphenotyped_ui")),
+                                           hr(),
+                                           column(width = 12, style = "background-color:grey; color: #FFFFFF",
+                                                  column(width = 3, tags$div(textInput(ns("analysisIdName"), label = tags$span(
+                                                    "Analysis Name (optional)", tags$i(class = "glyphicon glyphicon-info-sign", style = "color:#FFFFFF",
+                                                                                       title = "An optional name for the analysis besides the timestamp if desired.")),
+                                                    placeholder = "(optional name)"))),
+                                                  column(width = 3,
                                                          br(),
-                                                         actionButton(ns("runMissClean"), "Tag factors", icon = icon("play-circle"))
+                                                         actionButton(ns("runMissClean"), "Apply missingness decisions", icon = icon("play-circle"))
                                                   ),
-                                           ),textOutput(ns("outMiss"))
-                                  ),
+                                                  column(width = 6, br(), uiOutput(ns("decision_summary")))
+                                           ),
+                                           textOutput(ns("outMiss"))
+                                  )
                                 ) # end of tabset
                        ),# end of input panel
                      )
@@ -199,6 +203,8 @@ mod_qaDataMissApp_server <- function(id, data){
     # Almacenar el resultado del análisis
     
     results <- reactiveVal(NULL)
+    # values tagged in Step 1 that were treated as missing (trait, n)
+    maskedConsistency <- reactiveVal(data.frame(trait = character(0), n = integer(0)))
     
     observeEvent(data(), {
       
@@ -242,7 +248,7 @@ mod_qaDataMissApp_server <- function(id, data){
       
       if (anyNA(selected_cols) ||
           any(!nzchar(selected_cols)) ||
-          anyDuplicated(selected_cols) ||
+          # (the same raw column may be mapped to several parameters, e.g. row and rowDes)
           !all(selected_cols %in% names(QaMiss))) {
         #message("[INFO] Esperando a que los nombres de columnas coincidan.")
         return()
@@ -265,12 +271,36 @@ mod_qaDataMissApp_server <- function(id, data){
       
       design_idx <- metaQaMiss$parameter != "trait"
       colnames(QaMiss)[design_idx] <- design_vars
-      
+
+      # 5b. Values tagged as impossible in Step 1 (Data consistency) count as missing.
+      #     Only the latest qaConsistency run is used (row = row index in data$pheno).
+      masked <- data.frame(trait = character(0), n = integer(0))
+      mods <- d$modifications$pheno
+      if (is.data.frame(mods) && nrow(mods) > 0 &&
+          all(c("module", "analysisId", "trait", "row") %in% names(mods))) {
+        cons <- mods[mods$module == "qaConsistency", , drop = FALSE]
+        if (nrow(cons) > 0) {
+          # objects saved by older versions may store analysisId / row as text
+          cons$analysisId <- suppressWarnings(as.numeric(as.character(cons$analysisId)))
+          cons$row <- suppressWarnings(as.numeric(as.character(cons$row)))
+          cons <- cons[which(cons$analysisId == max(cons$analysisId, na.rm = TRUE)), , drop = FALSE]
+          cons <- cons[cons$trait %in% trait_cols &
+                         cons$row >= 1 & cons$row <= nrow(QaMiss), , drop = FALSE]
+          for (tr in unique(cons$trait)) {
+            rr <- unique(cons$row[cons$trait == tr])
+            QaMiss[rr, tr] <- NA
+            masked <- rbind(masked, data.frame(trait = tr, n = length(rr)))
+          }
+        }
+      }
+      maskedConsistency(masked)
+
       # 6. Variables opcionales de diseño
       rep_col <- if ("rep" %in% design_vars) "rep" else NULL
       blk_col <- if ("iBlock" %in% design_vars) "iBlock" else NULL
-      row_col <- if ("rowDes" %in% design_vars) "rowDes" else NULL
-      col_col <- if ("colDes" %in% design_vars) "colDes" else NULL
+      # field coordinates (row/col); rowDes/colDes are design factors
+      row_col <- if ("row" %in% design_vars) "row" else NULL
+      col_col <- if ("col" %in% design_vars) "col" else NULL
       
       # 7. Ejecutar el análisis solo cuando los datos estén listos
       res <- tryCatch({
@@ -299,267 +329,262 @@ mod_qaDataMissApp_server <- function(id, data){
     }, ignoreNULL = FALSE)
     
     
-    #output$design_table <- DT::renderDT({
-    #  res <- results()
-      
-    #  if (is.null(res) || is.null(res$design)) {
-    #    return(NULL)
-    #  }
-      
-    #  DT::datatable(res$design,
-    #                options = list(pageLength = 10,scrollX = TRUE)
-    #  )
-    #})
-    
-    # ----------------------------------
-    # Affected rows
-    # ----------------------------------
+    # ============================================================
+    # Helpers shared by the outputs below
+    # ============================================================
+    missColorStyle <- function(){
+      DT::styleInterval(c(0, 10 - 1e-9, 30 - 1e-9), c("#ffffff", "#fff3cd", "#ffcc80", "#ef9a9a"))
+    }
+    statusLabel <- function(pct){
+      ifelse(is.na(pct), "", ifelse(pct >= 30, " ⚠ high", ifelse(pct >= 10, " (warning)", "")))
+    }
+
+    # Per-environment summary (average % missing across traits, n traits flagged HIGH)
+    envSummary <- reactive({
+      res <- results()
+      et <- res$env_trait
+      if (is.null(et) || !is.data.frame(et) || nrow(et) == 0) return(NULL)
+      envs <- unique(as.character(et$environment))
+      data.frame(
+        environment = envs,
+        avg_missing = sapply(envs, function(e) round(mean(et$pct_missing[et$environment == e], na.rm = TRUE), 1)),
+        n_high = sapply(envs, function(e) sum(et$pct_missing[et$environment == e] >= 30, na.rm = TRUE)),
+        n_traits = sapply(envs, function(e) sum(et$environment == e)),
+        stringsAsFactors = FALSE
+      )
+    })
+    # An environment is "high" when every trait in it is >= 30% missing
+    highEnvs <- reactive({
+      s <- envSummary(); if (is.null(s)) return(character(0))
+      s$environment[s$n_high == s$n_traits]
+    })
+    highTraits <- reactive({
+      tr <- results()$traits
+      if (is.null(tr) || !is.data.frame(tr)) return(character(0))
+      as.character(tr$trait[tr$pct_missing >= 30])
+    })
+
+    # ============================================================
+    # 1) OVERVIEW
+    # ============================================================
+    output$miss_cards <- renderUI({
+      res <- results()
+      if (is.null(res)) return(NULL)
+      tr <- res$traits
+      overall <- if (is.data.frame(tr) && nrow(tr) > 0) round(100 * sum(tr$n_missing) / sum(tr$n_total), 1) else NA
+      et <- res$env_trait
+      nHigh <- if (is.data.frame(et)) sum(et$pct_missing >= 30, na.rm = TRUE) else 0
+      nWarn <- if (is.data.frame(et)) sum(et$pct_missing >= 10 & et$pct_missing < 30, na.rm = TRUE) else 0
+      nUnph <- if (is.data.frame(res$unphenotyped)) length(unique(res$unphenotyped$designation)) else 0
+      nDes  <- if (is.data.frame(res$design_rows)) nrow(res$design_rows) else 0
+      card <- function(cls, num, lab) div(class = paste("miss-card", cls), div(class = "miss-num", num), div(class = "miss-lab", lab))
+      div(class = "miss-cards",
+          card(if (is.na(overall) || overall < 10) "ok" else if (overall < 30) "warn" else "high",
+               paste0(overall, "%"), "overall missing trait values"),
+          card(if (nHigh > 0) "high" else if (nWarn > 0) "warn" else "ok",
+               paste0(nHigh, " / ", nWarn), "Environment × Trait combinations high (≥30%) / warning (10-30%)"),
+          card(if (nUnph > 0) "warn" else "ok", nUnph, "individuals without any phenotype"),
+          card(if (nDes > 0) "warn" else "ok", nDes, "records with missing design information"))
+    })
+
+    output$env_trait_matrix <- DT::renderDT({
+      res <- results()
+      et <- res$env_trait
+      if (is.null(et) || !is.data.frame(et) || nrow(et) == 0) return(NULL)
+      wide <- stats::reshape(et[, c("environment", "trait", "pct_missing")], idvar = "environment",
+                             timevar = "trait", direction = "wide")
+      colnames(wide) <- gsub("^pct_missing\\.", "", colnames(wide))
+      traitCols <- setdiff(colnames(wide), "environment")
+      wide$Average <- round(rowMeans(wide[, traitCols, drop = FALSE], na.rm = TRUE), 1)
+      # overall row (from the overall trait table)
+      tr <- res$traits
+      allRow <- as.list(stats::setNames(rep(NA_real_, ncol(wide)), colnames(wide)))
+      allRow$environment <- "ALL"
+      if (is.data.frame(tr)) for (t in intersect(traitCols, tr$trait)) allRow[[t]] <- round(tr$pct_missing[tr$trait == t], 1)
+      allRow$Average <- round(mean(unlist(allRow[traitCols]), na.rm = TRUE), 1)
+      wide <- rbind(wide, as.data.frame(allRow, check.names = FALSE, stringsAsFactors = FALSE))
+      for (t in traitCols) wide[[t]] <- round(wide[[t]], 1)
+      rownames(wide) <- NULL
+      DT::datatable(wide, rownames = FALSE,
+                    options = list(pageLength = 25, scrollX = TRUE, ordering = FALSE, dom = "tip")) |>
+        DT::formatStyle(c(traitCols, "Average"), backgroundColor = missColorStyle()) |>
+        DT::formatStyle("environment", target = "row",
+                        fontWeight = DT::styleEqual("ALL", "bold"))
+    })
+
+    # ============================================================
+    # 2) DESIGN DETAIL
+    # ============================================================
+    output$design_table <- DT::renderDT({
+      res <- results()
+      d <- res$design
+      if (is.null(d) || !is.data.frame(d) || nrow(d) == 0) return(NULL)
+      DT::datatable(d, rownames = FALSE, options = list(dom = "t", scrollX = TRUE)) |>
+        DT::formatStyle("pct_missing", backgroundColor = missColorStyle())
+    })
+
     output$design_rows <- DT::renderDT({
       res <- results()
-      if (is.null(res) || is.null(res$design_rows)) {
-        return(NULL)
+      if (is.null(res) || !is.data.frame(res$design_rows) || nrow(res$design_rows) == 0) {
+        return(DT::datatable(data.frame(Message = "No records with missing design information."), rownames = FALSE, options = list(dom = "t")))
       }
-      DT::datatable(res$design_rows,
-                    options = list(pageLength = 10,scrollX = TRUE)
-      )
+      DT::datatable(res$design_rows, rownames = FALSE, options = list(pageLength = 10, scrollX = TRUE))
     })
-    # ----------------------------------
-    # Environment × Trait
-    # ----------------------------------
-    output$env_trait_table <- DT::renderDT({
-      res <- results()
-      
-      if (is.null(res) || is.null(res$env_trait)) {
-        return(NULL)
-      }
-      
-      DT::datatable(res$env_trait,
-                    options = list(pageLength = 10,scrollX = TRUE)
-      )
+
+    observeEvent(results(), {
+      tr <- as.character(results()$traits$trait)
+      sel <- isolate(input$design_trait_sel)
+      updateSelectInput(session, "design_trait_sel", choices = tr,
+                        selected = if (!is.null(sel) && sel %in% tr) sel else tr[1])
     })
-    # ----------------------------------
-    # Overall traits
-    # ----------------------------------
-    output$trait_table <- DT::renderDT({
-      res <- results()
-      
-      if (is.null(res) || is.null(res$traits)) {
-        return(NULL)
-      }
-      
-      DT::datatable(res$traits,
-                    options = list(pageLength = 10,scrollX = TRUE)
-      )
-    })
-    # ----------------------------------
-    # Rep / Block
-    # ----------------------------------
+
     output$design_trait_table <- DT::renderDT({
       res <- results()
-      
-      if (is.null(res) || is.null(res$design_trait)) {
-        return(NULL)
+      dt <- res$design_trait
+      if (is.null(dt) || !is.data.frame(dt) || nrow(dt) == 0 || !any(c("rep", "iBlock") %in% colnames(dt))) {
+        return(DT::datatable(data.frame(Message = "Replicate / block columns are not mapped, so this detail is not available."),
+                             rownames = FALSE, options = list(dom = "t")))
       }
-      if(all(c("environment", "pct_missing", "trait", "rep","iBlock")%in%colnames(res$design_trait))){
-        tt<- res$design_trait[order(res$design_trait$trait,res$design_trait$environment,res$design_trait$rep, res$design_trait$iBlock),]
-      }else{
-         tt<-data.frame("Rep/Block are not available")
-         colnames(tt)="No available"
-         rownames(tt)="No available"
-       }
-      
-      
-      DT::datatable(tt,
-                    options = list(pageLength = 10,scrollX = TRUE)
-      )
-    })
-    # ----------------------------------
-    # Unphenotyped
-    # ----------------------------------
-    output$unphenotyped_table <- DT::renderDT({
-      res <- results()
-      
-      if (is.null(res) || is.null(res$unphenotyped)) {
-        return(NULL)
+      req(input$design_trait_sel)
+      dt <- dt[dt$trait == input$design_trait_sel & dt$pct_missing > 0, , drop = FALSE]
+      if (nrow(dt) == 0) {
+        return(DT::datatable(data.frame(Message = paste0("No missing values for ", input$design_trait_sel, " in any replicate/block.")),
+                             rownames = FALSE, options = list(dom = "t")))
       }
-      
-      DT::datatable(res$unphenotyped,
-                    options = list(pageLength = 10,scrollX = TRUE)
-      )
+      ord <- intersect(c("environment", "rep", "iBlock"), colnames(dt))
+      dt <- dt[do.call(order, dt[ord]), setdiff(colnames(dt), "trait"), drop = FALSE]
+      DT::datatable(dt, rownames = FALSE, options = list(pageLength = 10, scrollX = TRUE)) |>
+        DT::formatStyle("pct_missing", backgroundColor = missColorStyle())
     })
-    # ----------------------------------
-    # Warning messages
-    # ----------------------------------
+
+    # ============================================================
+    # Warnings (shown in the Overview)
+    # ============================================================
     output$warnings <- renderUI({
       res <- results()
-      
-      if (is.null(res)) {
-        return(NULL)
-      }
-      
+      if (is.null(res)) return(NULL)
       warnings <- list()
-      
-      # Verificar que existan las secciones esperadas
+      # informative note: impossible values from Step 1 are counted as missing
+      mk <- maskedConsistency()
+      note <- if (is.data.frame(mk) && nrow(mk) > 0) {
+        div(class = "alert alert-info", icon("circle-info"), " ",
+            strong(paste(sum(mk$n), "values tagged as impossible in Step 1 are counted as missing here: ")),
+            paste0(mk$trait, " (", mk$n, ")", collapse = ", "), ".")
+      } else NULL
       env_info <- res$environment
-      env_trait <- res$env_trait
-      unphenotyped <- res$unphenotyped
-      
-      if (!is.null(env_info) &&
-          isTRUE(env_info$missing)) {
-        
+      if (!is.null(env_info) && isTRUE(env_info$missing)) {
         n_missing <- env_info$n_missing
-        if (is.null(n_missing) || is.na(n_missing)) {
-          n_missing <- 0
-        }
-        
-        warnings <- c(warnings, list(
-          div(
-            class = "alert alert-warning",
-            strong("Environment information missing"),
-            br(),
-            paste(
-              n_missing,
-              "observations have missing Environment information."
-            ),
-            br(),
-            "G×E models will not be available."
-          )
-        ))
+        if (is.null(n_missing) || is.na(n_missing)) n_missing <- 0
+        warnings <- c(warnings, list(div(class = "alert alert-warning",
+                                         strong("Environment information missing: "),
+                                         paste(n_missing, "observations have no environment. G×E models will not be available."))))
       }
-      
-      if (!is.null(env_trait) &&
-          is.data.frame(env_trait) &&
-          all(c("status") %in% names(env_trait))) {
-        
-        high <- env_trait[
-          !is.na(env_trait$status) &
-            env_trait$status == "HIGH",
-          ,
-          drop = FALSE
-        ]
-        
-        if (nrow(high) > 0) {
-          warnings <- c(warnings, list(
-            div(
-              class = "alert alert-danger",
-              strong("High trait missingness detected"),
-              br(),
-              paste(
-                nrow(high),
-                "Environment × Trait combinations exceed the critical threshold."
-              )
-            )
-          ))
-        }
+      if (length(highEnvs()) > 0) {
+        warnings <- c(warnings, list(div(class = "alert alert-danger",
+                                         strong("Environments without usable data: "),
+                                         paste(highEnvs(), collapse = ", "),
+                                         " (all traits ≥ 30% missing). Consider unchecking them in 'Decide & apply'.")))
       }
-      
-      if (is.data.frame(unphenotyped) &&
-          nrow(unphenotyped) > 0) {
-        
-        warnings <- c(warnings, list(
-          div(
-            class = "alert alert-info",
-            strong("Potential unphenotyped individuals"),
-            br(),
-            paste(
-              nrow(unphenotyped),
-              "individuals have no phenotypic observations."
-            ),
-            br(),
-            "Review whether they should be retained for genomic prediction."
-          )
-        ))
+      if (length(highTraits()) > 0) {
+        warnings <- c(warnings, list(div(class = "alert alert-danger",
+                                         strong("Traits with high overall missingness: "),
+                                         paste(highTraits(), collapse = ", "),
+                                         ". Consider unchecking them in 'Decide & apply'.")))
       }
-      
+      if (is.data.frame(res$unphenotyped) && nrow(res$unphenotyped) > 0) {
+        warnings <- c(warnings, list(div(class = "alert alert-info",
+                                         strong("Unphenotyped individuals: "),
+                                         paste(length(unique(res$unphenotyped$designation)),
+                                               "individuals have no phenotypic observations. Decide in 'Decide & apply' whether to keep them for genomic prediction."))))
+      }
       if (length(warnings) == 0) {
-        return(div(
-          class = "alert alert-success",
-          strong("No major missingness issues detected.")
-        ))
+        return(tagList(note, div(class = "alert alert-success", strong("No major missingness issues detected. "),
+                                 "You can go directly to 'Decide & apply'.")))
       }
-      
-      tagList(warnings)
+      tagList(note, warnings)
     })
-    
-    # ----------------------------------
-    # Environment choices
-    # ----------------------------------
-    observeEvent(data(), {
-      d <- data()
-      
-      if (is.null(d) ||
-          is.null(d$metadata) ||
-          is.null(d$metadata$pheno) ||
-          is.null(d$data) ||
-          is.null(d$data$pheno)) {
-        
-        updateCheckboxGroupInput(
-          session,
-          "keep_environments",
-          choices = character(0),
-          selected = character(0)
-        )
+
+    # ============================================================
+    # 3) DECIDE & APPLY
+    # ============================================================
+    # Environment choices (labelled with their average % missing); keeps the current selection
+    observeEvent(envSummary(), {
+      s <- envSummary()
+      if (is.null(s)) {
+        updateCheckboxGroupInput(session, "keep_environments", choices = character(0), selected = character(0))
         return()
       }
-      
-      meta <- d$metadata$pheno
-      pheno <- d$data$pheno
-      
-      if (!is.data.frame(meta) ||
-          !all(c("parameter", "value") %in% names(meta)) ||
-          !"environment" %in% meta$parameter) {
-        return()
-      }
-      
-      env_values <- as.character(
-        meta$value[meta$parameter == "environment"]
-      )
-      
-      env_values <- env_values[
-        !is.na(env_values) & nzchar(env_values)
-      ]
-      
-      if (length(env_values) == 0) {
-        return()
-      }
-      
-      envCol <- env_values[1]
-      
-      if (!envCol %in% names(pheno)) {
-        return()
-      }
-      
-      envs <- unique(as.character(pheno[[envCol]]))
-      envs <- envs[!is.na(envs) & nzchar(envs)]
-      
-      # Conservar la selección actual.
-      # Si el selector todavía no tiene selección, usar todos.
-      old_selected <- isolate(input$keep_environments)
-      
-      if (is.null(old_selected)) {
-        selected_envs <- envs
-      } else {
-        selected_envs <- intersect(old_selected, envs)
-      }
-      
-      updateCheckboxGroupInput(
-        session,
-        "keep_environments",
-        choices = envs,
-        selected = selected_envs
-      )
-      
+      old <- isolate(input$keep_environments)
+      sel <- if (is.null(old)) s$environment else intersect(old, s$environment)
+      if (length(sel) == 0) sel <- s$environment
+      updateCheckboxGroupInput(session, "keep_environments",
+                               choiceNames = paste0(s$environment, "  —  ", s$avg_missing, "% missing",
+                                                    ifelse(s$n_high == s$n_traits, " ⚠ high", "")),
+                               choiceValues = s$environment, selected = sel)
     }, ignoreNULL = FALSE)
-    
-    # ----------------------------------
-    # Trait choices
-    # ----------------------------------
-    observe({
-      req(data())
-      metaQaMiss <- data()$metadata$pheno
-      QaMiss <- data()$data$pheno
-      trait_cols<-metaQaMiss$value[which(metaQaMiss$parameter%in%"trait"==T)]
-      updateCheckboxGroupInput(session,"keep_traits",choices = trait_cols,selected = trait_cols)
+
+    # Trait choices (labelled with their overall % missing); keeps the current selection
+    observeEvent(results(), {
+      tr <- results()$traits
+      if (is.null(tr) || !is.data.frame(tr) || nrow(tr) == 0) {
+        updateCheckboxGroupInput(session, "keep_traits", choices = character(0), selected = character(0))
+        return()
+      }
+      vals <- as.character(tr$trait)
+      old <- isolate(input$keep_traits)
+      sel <- if (is.null(old)) vals else intersect(old, vals)
+      if (length(sel) == 0) sel <- vals
+      updateCheckboxGroupInput(session, "keep_traits",
+                               choiceNames = paste0(vals, "  —  ", round(tr$pct_missing, 1), "% missing", statusLabel(tr$pct_missing)),
+                               choiceValues = vals, selected = sel)
+    }, ignoreNULL = FALSE)
+
+    observeEvent(input$env_all, {
+      s <- envSummary(); req(s)
+      updateCheckboxGroupInput(session, "keep_environments", selected = s$environment)
+    })
+    observeEvent(input$env_drop_high, {
+      updateCheckboxGroupInput(session, "keep_environments", selected = setdiff(input$keep_environments, highEnvs()))
+    })
+    observeEvent(input$trait_all, {
+      req(results()$traits)
+      updateCheckboxGroupInput(session, "keep_traits", selected = as.character(results()$traits$trait))
+    })
+    observeEvent(input$trait_drop_high, {
+      updateCheckboxGroupInput(session, "keep_traits", selected = setdiff(input$keep_traits, highTraits()))
+    })
+
+    # Unphenotyped individuals: only shown when there are any
+    output$unphenotyped_ui <- renderUI({
+      res <- results()
+      u <- res$unphenotyped
+      if (is.null(u) || !is.data.frame(u) || nrow(u) == 0) return(NULL)
+      tagList(
+        h4("Unphenotyped individuals", style = "color: #008000; font-weight: bold;"),
+        helpText(paste(length(unique(u$designation)),
+                       "individuals have no value in any trait. If you have marker data for them, keep them for genomic prediction.")),
+        checkboxInput(ns("enable_gp"), "Keep unphenotyped individuals for genomic prediction", value = isolate(isTRUE(input$enable_gp))),
+        shinydashboard::box(width = 12, status = "success", solidHeader = TRUE, collapsible = TRUE, collapsed = TRUE,
+                            title = "See the list (click '+' to open)",
+                            DT::DTOutput(ns("unphenotyped_table")))
+      )
+    })
+    output$unphenotyped_table <- DT::renderDT({
+      u <- results()$unphenotyped
+      if (is.null(u) || !is.data.frame(u) || nrow(u) == 0) return(NULL)
+      DT::datatable(u, rownames = FALSE, options = list(pageLength = 10, scrollX = TRUE))
+    })
+
+    # Live summary of what will be applied
+    output$decision_summary <- renderUI({
+      s <- envSummary(); tr <- results()$traits
+      if (is.null(s) || is.null(tr)) return(NULL)
+      nE <- length(input$keep_environments); nT <- length(input$keep_traits)
+      txt <- paste0("Keeping ", nE, " of ", nrow(s), " environments and ", nT, " of ", nrow(tr), " traits.")
+      if (nE == 0 || nT == 0) {
+        return(span(style = "color:#ffcdd2; font-weight:bold;", icon("triangle-exclamation"), " ", txt, " Select at least one environment and one trait."))
+      }
+      span(style = "font-weight:bold;", txt)
     })
     
     # ============================================================
@@ -611,7 +636,14 @@ mod_qaDataMissApp_server <- function(id, data){
         })
         return()
       }
-      
+
+      if (length(input$keep_environments) == 0 || length(input$keep_traits) == 0) {
+        output$outMiss <- renderPrint({
+          cat("Please keep at least one environment and one trait before applying the decisions.")
+        })
+        return()
+      }
+
       shinybusy::show_modal_spinner("fading-circle",text = "Processing...")
       
       tryCatch({

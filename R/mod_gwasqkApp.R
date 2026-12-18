@@ -37,7 +37,7 @@ mod_gwasqkApp_ui <- function(id){
                                             #p(strong("Genetic evaluation unit.-")," One or more of the following; designation, mother, father to indicate which column(s) should be considered the unit of genetic evaluation to compute BLUEs or BLUPs in the single occurrence analysis step."),
                                             p(strong("Traits to analyze.-")," Traits to be analyzed (from SOA and MOA modules)."),
                                             p(strong("Markers to analyze.-")," Markers to be analyzed (from filtered markers)."),
-                                            p(strong("Environments to analyze.-")," Differents environments to be considered (across for MOA)."),
+                                            p(strong("Environments to analyze.-")," Different environments to be considered (across for MOA)."),
                                             p(strong("Additional settings.-")),
                                             p(strong("Model to use.-")," Whether rrBLUP or gBLUP should be considered."),
                                             p(strong("Print logs.-")," Whether the logs of the run should be printed in the screen or not."),

@@ -65,7 +65,7 @@ mod_qaDataConsistApp_ui <- function(id){
                                                   )
                                            ),
                                   ),
-                                  tabPanel(div(icon("arrow-right-to-bracket"), "Input steps"),
+                                  tabPanel(div(icon("arrow-right-to-bracket"), "Input steps"), value = "inputTabs",
                                            tabsetPanel(
                                              tabPanel(div(icon("dice-one"), "Set ranges (optional)", icon("arrow-right") ), #icon = icon("dice-one"),
                                                       br(),
@@ -200,11 +200,11 @@ mod_qaDataConsistApp_ui <- function(id){
 
                                                       ),
                                              ),
-                                             tabPanel(div(icon("dice-three"), "View", icon("arrow-right") ), #icon = icon("dice-one"),
+                                             tabPanel(div(icon("dice-three"), "Preview (optional)", icon("arrow-right") ), #icon = icon("dice-one"),
                                                       br(),
                                                       column(width = 12, style = "background-color:grey; color: #FFFFFF",
-                                                             tags$div(tags$h5(strong("To load impossible values based on set ranges and rules, click the 'Load' button.
-                                                             To exclude an impossible value in the analysis, select the row(s) then click the 'Exclude' button."), style = "color: #FFFFFF;")),
+                                                             tags$div(tags$h5(strong("Click 'Preview' to see which values will be tagged as impossible with the current ranges and rules.
+                                                             This step is optional: the values are recomputed automatically when you click 'Tag impossible values'."), style = "color: #FFFFFF;")),
                                                              column(width = 12,
                                                                     downloadButton(ns("download_filt"), "Download Ranges/Rules")),
                                                              column(width = 12,
@@ -214,7 +214,7 @@ mod_qaDataConsistApp_ui <- function(id){
                                                                            br()
                                                                     ),
                                                                     column(width = 12, shiny::tags$p(style="font-size: 1px;")),
-                                                                    actionButton(ns('load_filt3'), 'Load'),
+                                                                    actionButton(ns('load_filt3'), 'Preview', icon = icon('eye')),
                                                                     br()
                                                              ),
                                                              column(width = 12, shiny::tags$p()),
@@ -234,6 +234,7 @@ mod_qaDataConsistApp_ui <- function(id){
                                                                     br(),
                                                              ),
                                                       ),
+                                                      uiOutput(ns("consSummary")),
                                                       textOutput(ns("outQaDataCons")),
                                                       # fluidRow(column(3, verbatimTextOutput(ns("value"))))
                                              ),
@@ -942,7 +943,10 @@ mod_qaDataConsistApp_server <- function(id, data){
       }, contentType = "text/csv"
     )
 
-    observeEvent(input$load_filt3, {
+    # Compute the table of impossible values from the current ranges and rules.
+    # Used by the 'Preview' button and, automatically, right before tagging so the
+    # tagged values always match what is currently set (no need to click 'Load' first).
+    computeImpossible <- function(showAlert = TRUE){
       req(data())
       mydata <- data()$data$pheno
       mydata$rowindex <- 1:nrow(mydata)
@@ -1036,12 +1040,14 @@ mod_qaDataConsistApp_server <- function(id, data){
           clean_data$filt_all <- rbind(clean_data$filt_all, outData[which(outData$reason != "valid"),])
         }
       }
-      if(nrow(clean_data$filt_all)<1){
-        shinyWidgets::show_alert(title = 'Error!',
-                                 text = 'All values are valid',
-                                 type = 'error')
+      if(nrow(clean_data$filt_all)<1 && showAlert){
+        shinyWidgets::show_alert(title = 'No impossible values',
+                                 text = 'All values are valid with the current ranges and rules.',
+                                 type = 'success')
       }
-    })
+      invisible(clean_data$filt_all)
+    }
+    observeEvent(input$load_filt3, { computeImpossible(showAlert = TRUE) })
 
     output$filt_all <- renderUI({
       if (is.data.frame(clean_data$filt_all)) {
@@ -1085,6 +1091,7 @@ mod_qaDataConsistApp_server <- function(id, data){
 
     outQaDataCons <- eventReactive(input$runQaDataCons, {
       req(data())
+      computeImpossible(showAlert = FALSE) # always tag what is currently set in ranges/rules
 
       mappedColumns <- length(which(c("environment","designation","trait") %in% data()$metadata$pheno$parameter))
       if(mappedColumns == 3){ # all required columns are present
@@ -1204,11 +1211,20 @@ mod_qaDataConsistApp_server <- function(id, data){
 
           hideAll$clearAll <- FALSE
         }else {
+          # No impossible values found: still register the step as completed so the
+          # guided workflow (Consistency -> Missingness -> Exp. Design) can continue.
+          result <- data()
+          newStatus <- data.frame(module="qaConsistency", analysisId=analysisId, analysisIdName=input$analysisIdName )
+          if(!is.null(result$status)){
+            result$status <- rbind(result$status, newStatus[,colnames(result$status)])
+          }else{result$status <- newStatus}
+          data(result)
           shinybusy::remove_modal_spinner()
-          cat("There are no modifications to be saved.")
+          cat("No impossible values were found, nothing was tagged. Step 1 is completed; moving to the Missingness step.")
           output$outQaDataCons2 <- renderPrint({
-            cat("There are no modifications to be saved.")
+            cat("No impossible values were found. Step 1 is completed.")
           })
+          session$sendCustomMessage("go_to_phen_tab","PhenMissApp_tab")
         }
       }else{
         shinybusy::remove_modal_spinner()
@@ -1217,6 +1233,23 @@ mod_qaDataConsistApp_server <- function(id, data){
           cat("Please meet the data conditions before you identify and save impossible values.")
         })
       }
+    })
+
+    # Summary of what will be checked when the user clicks 'Tag impossible values'
+    output$consSummary <- renderUI({
+      nNum <- length(input$traitOutqPhenoMultipleNum)
+      nCat <- length(input$traitOutqPhenoMultipleCat)
+      nRul <- nrow(clean_data$filt_seq1) + nrow(clean_data$filt_seq2)
+      box <- function(col, ...) div(style = paste0("margin:10px 0; padding:10px 14px; border-left:5px solid ", col, "; background:#f7f7f7; color:#000;"), ...)
+      if (nNum + nCat + nRul == 0) {
+        return(box("#ef6c00", icon("circle-info"), " ",
+                   strong("No ranges or rules are set."),
+                   " Clicking the button will mark this step as completed without tagging any value.
+                     If you want to check values, set them in 'Set ranges' and/or 'Set rules' first."))
+      }
+      box("#008b8b", icon("list-check"), " ",
+          strong("Will be checked: "),
+          paste0(nNum, " numerical trait(s) with ranges, ", nCat, " categorical trait(s), ", nRul, " rule(s)."))
     })
 
     output$outQaDataCons <- renderPrint({

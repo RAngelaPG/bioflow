@@ -36,7 +36,7 @@ mod_singleCrossGenoApp_ui <- function(id){
                                                                will be computed based on the availability of the marker information. Some of the parameters required are:"),
                                                     # img(src = "www/qaRaw.png", height = 300, width = 600), # add an image
                                                     p(strong("Batch size to compute-")," the number of hybrids to build in each batch. Building all hybrids at once can be computationally
-                                                               intensive and unnecesary. The default value is 1000 hybrids per batch."),
+                                                               intensive and unnecessary. The default value is 1000 hybrids per batch."),
                                                     p(strong("Compute all possible hybrids?-")," an indication to know if only the marker-profiles for the hybrids present in the pedigree dataset should be computed or
                                                                marker-profiles for all cross combinations should be created. This should be used carefully when the number of males and females in the pedigree file is big."),
                                                     h4(strong("Example")),

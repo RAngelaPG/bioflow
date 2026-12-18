@@ -437,17 +437,17 @@ mod_bindObjectApp_server <- function(id, data=NULL, res_auth=NULL){
         if(iFile == 1){
           shinyalert::shinyalert(title = "Success!", text = paste("Dataset:", input$previous_input,"loaded successfully."), type = "success")
         }else{
-          shinyalert::shinyalert(title = "Success!", text = paste("Datasets:", paste(input$previous_input, collapse = " and "),"binded successfully. Please proceed to perform your analysis.") , type = "success")
+          shinyalert::shinyalert(title = "Success!", text = paste("Datasets:", paste(input$previous_input, collapse = " and "),"combined successfully. Please proceed to perform your analysis.") , type = "success")
         }
-        # cat(paste("Datasets:", paste(input$previous_input, collapse = " and "),"binded successfully. Please proceed to perform your analysis."))
+        # cat(paste("Datasets:", paste(input$previous_input, collapse = " and "),"combined successfully. Please proceed to perform your analysis."))
       }else{
         if(iFile == 1){
 
           shinyalert::shinyalert(title = "Success!", text = paste("Dataset",input$previous_object_file$name,"loaded successfully."), type = "success")
         }else{
-          shinyalert::shinyalert(title = "Success!", text = paste("Datasets:", paste(input$previous_object_file$name, collapse = " and "),"binded successfully. Please proceed to perform your analysis.") , type = "success")
+          shinyalert::shinyalert(title = "Success!", text = paste("Datasets:", paste(input$previous_object_file$name, collapse = " and "),"combined successfully. Please proceed to perform your analysis.") , type = "success")
         }
-        # cat(paste("Datasets","binded successfully. Please proceed to perform your analysis."))
+        # cat(paste("Datasets","combined successfully. Please proceed to perform your analysis."))
       }
     })
 

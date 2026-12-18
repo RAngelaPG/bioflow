@@ -179,6 +179,23 @@ if (is.null(result)){
   idQa <- idQa[length(idQa)]
   idQaType <- result$status[result$status$analysisId == idQa, "module"]
   resRes <- resRes[which( resRes$analysisId == idQa & resRes$module == idQaType),]
+  # The residual diagnostics are stored in the predictions table re-using its columns:
+  # pipeline = plot id, gid = "N_p", mother = rep, father = studentized residual,
+  # entryType = final decision, predictedValue = fitted, stdError = residual,
+  # reliability = Cook's distance, effectType = leverage.
+  # They are read BY NAME (before they were read by position, so any change in the
+  # column order of the predictions table mixed the columns and produced meaningless plots).
+  qaMbDiag <- function(x){
+    # columns missing in objects saved by older versions are filled with NA
+    col <- function(nm) if(nm %in% colnames(x)) x[[nm]] else rep(NA, nrow(x))
+    num <- function(v) suppressWarnings(as.numeric(as.character(v)))
+    np <- strsplit(as.character(col("gid")), "_")
+    data.frame(idRow = num(col("pipeline")), trait = as.character(col("trait")), designation = as.character(col("designation")),
+               repF = as.character(col("mother")), stdt = num(col("father")), outlier = as.character(col("entryType")),
+               environment = as.character(col("environment")), fitted = num(col("predictedValue")),
+               residuals = num(col("stdError")), cookD = num(col("reliability")), leverage = num(col("effectType")),
+               N = num(sapply(np, `[`, 1)), p = num(sapply(np, `[`, 2)), stringsAsFactors = FALSE)
+  }
   traitsResP <- unique(resRes$trait)
   envResP<-unique(resRes$environment)
   if("params" %in% ls()){ # we will download the document
@@ -191,7 +208,7 @@ if (is.null(result)){
     ),
     column(width=12),
     shiny::selectInput(ns("envQaResP"), 
-                       label = "Environment to vizualize:", 
+                       label = "Environment to visualize:", 
                        choices = envResP, 
     ),
     )
@@ -212,15 +229,7 @@ if (is.null(result)){
       for(iEnv in envResP){#iEnv=envResP[1]
         cat("\n\n#### ",iTrait,"_",iEnv," {.tabset .tabset-pills}\n\n", sep="")
         tmpResP <- resRes[resRes$trait == iTrait & resRes$environment == iEnv,]
-        tmpResP <- tmpResP[,-c(1,2)]
-        tmp <- strsplit(tmpResP[,3], "_")
-        tmpResP <- tmpResP[,-3]
-        names(tmpResP)<-c("idRow","trait","designation","repF","stdt","outlier",
-					"environment","fitted","residuals","cookD","leverage")
-        tmpResP$N   <- sapply(tmp, `[`, 1)
-        tmpResP$p <- sapply(tmp, `[`, 2)
-        colsR <- c("idRow","p","N","fitted","residuals","cookD","leverage","stdt")
-        tmpResP[,colsR] <- lapply(tmpResP[,colsR], as.numeric)
+        tmpResP <- qaMbDiag(tmpResP)
         p<-cgiarPipeline::pplotmod(df = tmpResP)
         print(htmltools::tagList(p))
         cat("\n\n")
@@ -230,15 +239,7 @@ if (is.null(result)){
   }else{
     plotly::renderPlotly({
         tmpResP <- resRes[resRes$trait == input$traitQaResP & resRes$environment == input$envQaResP,]
-        tmpResP <- tmpResP[,-c(1,2)]
-        tmp <- strsplit(tmpResP[,3], "_")
-        tmpResP <- tmpResP[,-3]
-        names(tmpResP)<-c("idRow","trait","designation","repF","stdt","outlier",
-					"environment","fitted","residuals","cookD","leverage")
-        tmpResP$N   <- sapply(tmp, `[`, 1)
-        tmpResP$p <- sapply(tmp, `[`, 2)
-        colsR <- c("idRow","p","N","fitted","residuals","cookD","leverage","stdt")
-        tmpResP[,colsR] <- lapply(tmpResP[,colsR], as.numeric)
+        tmpResP <- qaMbDiag(tmpResP)
         p<-cgiarPipeline::pplotmod(df = tmpResP)
         p
     })
@@ -246,6 +247,95 @@ if (is.null(result)){
 }
 ```
 </div>
+
+<p>&nbsp;</p>
+
+### Variogram of the final residuals
+
+Sample variogram of the residuals of the final model (after removing the tagged outliers) over the field coordinates (row/col). The residuals are the ones used for the outlier tests, i.e. after removing the design effects and, when the AR1(row) x AR1(col) residual was fitted, the part of each residual predicted by its neighbours. A flat surface means that no spatial pattern is left; a surface that keeps increasing with the distance indicates a field trend that the model did not capture.
+
+```{r, results='asis'}
+if (is.null(result) || !exists("resRes") || nrow(resRes) == 0){
+  # invisible(NULL)
+} else {
+  mapP <- result$metadata$pheno
+  rawRow <- as.character(mapP$value[mapP$parameter == "row"])[1]
+  rawCol <- as.character(mapP$value[mapP$parameter == "col"])[1]
+  hasRC <- !is.na(rawRow) && !is.na(rawCol) && all(c(rawRow, rawCol) %in% colnames(result$data$pheno))
+  # variogram of one trait x occurrence: coordinates taken from the phenotypic data by plot id
+  vgFor <- function(iTrait, iEnv){
+    d <- qaMbDiag(resRes[resRes$trait == iTrait & resRes$environment == iEnv, ])
+    d <- d[!is.na(d$idRow) & d$idRow >= 1 & d$idRow <= nrow(result$data$pheno), ]
+    bioflow:::variogramRC(result$data$pheno[d$idRow, rawRow], result$data$pheno[d$idRow, rawCol], d$residuals)
+  }
+  if(!hasRC){
+    cat("\n\nThe field coordinates 'row' and 'col' are not mapped, so the variogram is not available.\n\n")
+  }else if("params" %in% ls()){ # we will download the document
+    cat(paste0("###   {.tabset .tabset-pills}    \n\n  "))
+    for(iTrait in traitsResP){
+      for(iEnv in envResP){
+        if(nrow(resRes[resRes$trait == iTrait & resRes$environment == iEnv, ]) == 0) next
+        cat("\n\n#### ", iTrait, "_", iEnv, " {.tabset .tabset-pills}\n\n", sep = "")
+        print(htmltools::tagList(bioflow:::plotVariogramRC(vgFor(iTrait, iEnv), title = paste0("Sample variogram - ", iTrait, " / ", iEnv))))
+        cat("\n\n")
+      }
+    }
+  }else{
+    plotly::renderPlotly({
+      bioflow:::plotVariogramRC(vgFor(input$traitQaResP, input$envQaResP),
+                                title = paste0("Sample variogram - ", input$traitQaResP, " / ", input$envQaResP))
+    })
+  }
+}
+```
+
+<p>&nbsp;</p>
+
+### Covariates in the single occurrence analysis
+
+Each covariate is tested in every occurrence with a Wald test in the genotype-fixed model and kept only when its p-value is below the threshold. Covariates should not be affected by the genotype (e.g. stand count); correcting for traits that depend on the genotype removes part of the genetic signal.
+
+```{r, results='asis'}
+if (is.null(result)){
+  # invisible(NULL)
+} else {
+  idSoa <- result$status$analysisId[which(result$status$module == "soa")]
+  idSoa <- if(length(idSoa) > 0) idSoa[length(idSoa)] else NA
+  covTab <- NULL
+  if(!is.na(idSoa) && is.data.frame(result$modeling)){
+    mo <- result$modeling[which(result$modeling$analysisId == idSoa & grepl("^covariate_", result$modeling$parameter)), , drop = FALSE]
+    if(nrow(mo) > 0){
+      covTab <- data.frame(trait = mo$trait, environment = mo$environment,
+                           covariate = sub("^covariate_", "", mo$parameter),
+                           decision = sub(";.*$", "", mo$value), stringsAsFactors = FALSE)
+      me <- result$metrics[which(result$metrics$analysisId == idSoa & grepl("^cov(Effect|Pvalue)_", result$metrics$parameter)), , drop = FALSE]
+      if(nrow(me) > 0){
+        eff <- me[grepl("^covEffect_", me$parameter), , drop = FALSE]
+        pv  <- me[grepl("^covPvalue_", me$parameter), , drop = FALSE]
+        covTab <- merge(covTab, data.frame(trait = eff$trait, environment = eff$environment, covariate = sub("^covEffect_", "", eff$parameter),
+                                           effect = as.numeric(eff$value), stdError = as.numeric(eff$stdError)), all.x = TRUE)
+        covTab <- merge(covTab, data.frame(trait = pv$trait, environment = pv$environment, covariate = sub("^covPvalue_", "", pv$parameter),
+                                           pValue = as.numeric(pv$value)), all.x = TRUE)
+      }else{
+        covTab$pValue <- suppressWarnings(as.numeric(sub("^.*p = ([^;]+);.*$", "\\1", mo$value)))
+      }
+      covTab <- covTab[order(covTab$trait, covTab$environment, covTab$covariate), , drop = FALSE]
+    }
+  }
+  if(is.null(covTab)){
+    cat("\n\nNo covariates were fitted in the single occurrence analysis.\n\n")
+  }else{
+    numCols <- intersect(c("effect", "stdError", "pValue"), colnames(covTab))
+    if("params" %in% ls()){ # we will download the document
+      printTable(covTab, autoWidthOpt = TRUE, scrollXOpt = FALSE, colNames = colnames(covTab),
+                 numericColNames = numCols, numRound = 4)
+    }else{
+      DT::renderDT(printTable(covTab, autoWidthOpt = FALSE, scrollXOpt = TRUE, colNames = colnames(covTab),
+                              numericColNames = numCols, numRound = 4), server = FALSE)
+    }
+  }
+}
+```
 
 <p>&nbsp;</p>
 

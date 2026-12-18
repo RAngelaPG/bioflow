@@ -21,7 +21,7 @@ mod_qaDataExpDesignApp_ui <- function(id){
                                        h2(strong("Data Status (wait to be displayed):")),
                                        uiOutput(ns("warningMessage")),
                                        tags$br(),
-                                       shinyWidgets::prettySwitch( inputId = ns('launchExpDes'), label = "Load example dataset", status = "success"),
+                                       # example data is loaded only in Step 1 (Data consistency) to keep the guided workflow consistent
                                        tags$br(),
                                        img(src = "www/expdes.png", height = 375, width = 450), # add an image
                                 ),
@@ -38,7 +38,7 @@ mod_qaDataExpDesignApp_ui <- function(id){
                                       )
                                 ),
                        ),
-                       tabPanel(div(icon("arrow-right-to-bracket"), "Input steps"),
+                       tabPanel(div(icon("arrow-right-to-bracket"), "Input steps"), value = "inputTabs",
                                 tabsetPanel(
                                   tabPanel(div(  icon("dice-one"), "Experiment grid", icon("arrow-right") ), # icon = icon("dice-one"),
                                            br(),
@@ -52,12 +52,12 @@ mod_qaDataExpDesignApp_ui <- function(id){
                                                             DT::DTOutput(ns("transTableC"))),
                                                     tabPanel(div(  icon("dice-two"), "By blocks", icon("arrow-right") ), 
                                                              hr(style = "border-top: 3px solid #4c4c4c;"),
-                                                             h5(strong(span("The table show infomation for each environment about how many plots for each block in each replication there are; when something is rare the rows appears in red", style="color:green"))),
+                                                             h5(strong(span("The table shows information for each environment about how many plots for each block in each replication there are; when something is rare the rows appears in red", style="color:green"))),
                                                              hr(style = "border-top: 3px solid #4c4c4c;"),
                                                              DT::DTOutput(ns("tabla_bloques"))),
                                                     tabPanel(div(  icon("dice-three"), "By replication", icon("arrow-right") ), 
                                                              hr(style = "border-top: 3px solid #4c4c4c;"),
-                                                             h5(strong(span("The table show infomation for each environment about how many blocks in each replication there are;when something is rare the rows appears in blue", style="color:green"))),
+                                                             h5(strong(span("The table shows information for each environment about how many blocks in each replication there are;when something is rare the rows appears in blue", style="color:green"))),
                                                              hr(style = "border-top: 3px solid #4c4c4c;"),
                                                              DT::DTOutput(ns("tabla_replica")))
                                                   )
@@ -128,7 +128,7 @@ mod_qaDataExpDesignApp_ui <- function(id){
                                                     placeholder = "(optional name)") ) ),
                                                   column(width=3,
                                                          br(),
-                                                         actionButton(ns("runFieldClean"), "Tag factors", icon = icon("play-circle")),
+                                                         actionButton(ns("runFieldClean"), "Tag design factors", icon = icon("play-circle")),
                                                   ),
                                            ),textOutput(ns("outExp"))
                                   ),
@@ -237,6 +237,21 @@ mod_qaDataExpDesignApp_server <- function(id, data){
       }
     }, ignoreNULL = TRUE)
     
+    ############################################################################
+    # Environments / traits kept in Step 2 (Missingness). Step 3 only offers
+    # those, so the user does not review data that was already excluded.
+    keptByMissing <- function(d, what = c("keepEnvironments", "keepTraits")){
+      what <- match.arg(what)
+      m <- d$modeling
+      if(!is.data.frame(m) || !all(c("module", "analysisId", "parameter", "value") %in% colnames(m))) return(NULL)
+      m <- m[m$module == "qaMissing" & m$parameter == what, , drop = FALSE]
+      if(nrow(m) == 0) return(NULL)
+      v <- m$value[which.max(as.numeric(m$analysisId))]
+      if(is.na(v) || !nzchar(v)) return(NULL)
+      trimws(strsplit(v, ",")[[1]])
+    }
+    keepIfKnown <- function(x, kept){ if(is.null(kept)) x else { y <- x[x %in% kept]; if(length(y) == 0) x else y } }
+
     observeEvent(data(), {
       req(data())
       dtQaRaw <- data()
@@ -244,7 +259,7 @@ mod_qaDataExpDesignApp_server <- function(id, data){
       dtQaRaw <- as.data.frame(dtQaRaw$metadata$pheno)
       colnames(mydata) <- cgiarBase::replaceValues(colnames(mydata), Search = dtQaRaw$value, Replace = dtQaRaw$parameter )
       if("environment" %in% colnames(mydata)){
-          EnvQaRaw <- unique(mydata[,"environment"])
+          EnvQaRaw <- keepIfKnown(unique(mydata[,"environment"]), keptByMissing(data(), "keepEnvironments"))
           updateSelectInput(session, "selEnv",choices = EnvQaRaw, selected = EnvQaRaw)
       }
     })
@@ -252,17 +267,13 @@ mod_qaDataExpDesignApp_server <- function(id, data){
     output$plotGridExp <- plotly::renderPlotly({
       req(data())
       result <- data()
-      mydata <- as.data.frame(result$data$pheno)
-      paramsPheno <- as.data.frame(result$metadata$pheno)
-      paramsPheno<-paramsPheno[-which(paramsPheno$parameter=="trait"),]
-      colnames(mydata) <- cgiarBase::replaceValues(colnames(mydata),
-                                                   Search = paramsPheno$value,
-                                                   Replace = paramsPheno$parameter)
+      # field coordinates row/col (rowDes/colDes are design factors, used only in the models)
+      mydata <- qaMapPheno(result$data$pheno, result$metadata$pheno)
       
       # Validación mínima
-      if (!all(c("environment", "rowDes", "colDes", "designation") %in% colnames(mydata))) {
+      if (!qaHasCoords(result$metadata$pheno) || !all(c("environment", "row", "col", "designation") %in% colnames(mydata))) {
         return(plotly::plot_ly() %>%
-                 plotly::add_annotations(text = "No row and column information available for this field",
+                 plotly::add_annotations(text = qaNoDesignMsg(result$metadata$pheno),
                                          x = 1, y = 1, showarrow = FALSE))
       }
       
@@ -270,8 +281,8 @@ mod_qaDataExpDesignApp_server <- function(id, data){
       mydata2 <- mydata[mydata$environment %in% env_selected, , drop = FALSE]
       
       # Forzar caracteres para evitar factores raros
-      mydata2$row <- as.character(mydata2$rowDes)
-      mydata2$col <- as.character(mydata2$colDes)
+      mydata2$row <- as.character(mydata2$row)
+      mydata2$col <- as.character(mydata2$col)
       mydata2$designation <- as.character(mydata2$designation)
       if ("rep" %in% names(mydata2)) mydata2$rep <- as.character(mydata2$rep)
       if ("iBlock" %in% names(mydata2)) mydata2$iBlock <- as.character(mydata2$iBlock)
@@ -282,31 +293,34 @@ mod_qaDataExpDesignApp_server <- function(id, data){
       for (i in seq_along(ambientes)) {
         amb <- ambientes[i]
         sub <- mydata2[mydata2$environment == amb, , drop = FALSE]
-        subs<- sub[,c("designation","rowDes","colDes")]
-        subs$row<-as.numeric(subs$rowDes)
-        subs$col<-as.numeric(subs$colDes)
-        subs<- subs |> tidyr::complete(rowDes=seq(min(subs$rowDes),max(subs$rowDes)),colDes=seq(min(subs$colDes),max(subs$colDes)))
+        subs<- sub[,c("designation","row","col")]
+        subs$row<-as.numeric(subs$row)
+        subs$col<-as.numeric(subs$col)
+        # coordinates must be numeric for tidyr::complete(seq(...)); plots without coordinates are not drawn
+        subs <- subs[!is.na(subs$row) & !is.na(subs$col), , drop = FALSE]
+        if (nrow(subs) == 0) next
+        subs<- subs |> tidyr::complete(row=seq(min(subs$row),max(subs$row)),col=seq(min(subs$col),max(subs$col)))
         # Agregado
-        agg <- aggregate(designation ~ rowDes + colDes, data = subs,
+        agg <- aggregate(designation ~ row + col, data = subs,
                          FUN = function(x) length(unique(na.omit(x))))
         names(agg)[names(agg) == "designation"] <- "n_distinct"
         
         # Determinar filas/cols únicas en el orden que corresponda
         # Si son numéricos usamos orden numérico; si no, preservamos orden alfabético/encuentro
-        possible_row_nums <- suppressWarnings(as.numeric(unique(subs$rowDes)))
+        possible_row_nums <- suppressWarnings(as.numeric(unique(subs$row)))
         is_row_num <- !any(is.na(possible_row_nums))
-        possible_col_nums <- suppressWarnings(as.numeric(unique(subs$colDes)))
+        possible_col_nums <- suppressWarnings(as.numeric(unique(subs$col)))
         is_col_num <- !any(is.na(possible_col_nums))
         
         if (is_row_num) {
-          rows_u <- as.character(sort(as.numeric(unique(subs$rowDes))))
+          rows_u <- as.character(sort(as.numeric(unique(subs$row))))
         } else {
-          rows_u <- unique(subs$rowDes) # conserva la aparición
+          rows_u <- unique(subs$row) # conserva la aparición
         }
         if (is_col_num) {
-          cols_u <- as.character(sort(as.numeric(unique(subs$colDes))))
+          cols_u <- as.character(sort(as.numeric(unique(subs$col))))
         } else {
-          cols_u <- unique(subs$colDes)
+          cols_u <- unique(subs$col)
         }
         
         nrowm <- length(rows_u)
@@ -318,8 +332,8 @@ mod_qaDataExpDesignApp_server <- function(id, data){
         
         # Rellenar: usar índices numéricos vía match()
         if (nrow(agg) > 0) {
-          r_pos <- match(as.character(agg$rowDes), rows_u)
-          c_pos <- match(as.character(agg$colDes), cols_u)
+          r_pos <- match(as.character(agg$row), rows_u)
+          c_pos <- match(as.character(agg$col), cols_u)
           for (k in seq_len(nrow(agg))) {
             ri <- r_pos[k]; ci <- c_pos[k]
             if (is.na(ri) || is.na(ci)) next  # seguridad adicional
@@ -373,8 +387,8 @@ mod_qaDataExpDesignApp_server <- function(id, data){
         # Para calcular límites convertimos filas/cols a índices (1..n)
         # sub_indexed contiene índices coincidentes con rows_u/cols_u
         sub_indexed <- sub
-        sub_indexed$.r_idx <- match(as.character(sub_indexed$rowDes), rows_u)
-        sub_indexed$.c_idx <- match(as.character(sub_indexed$colDes), cols_u)
+        sub_indexed$.r_idx <- match(as.character(sub_indexed$row), rows_u)
+        sub_indexed$.c_idx <- match(as.character(sub_indexed$col), cols_u)
         
         # rep como rectángulos (contorno negro)
         if ("rep" %in% names(sub_indexed)) {
@@ -443,6 +457,10 @@ mod_qaDataExpDesignApp_server <- function(id, data){
         
         plots[[i]] <- p
       } # fin for ambientes
+      plots <- Filter(Negate(is.null), plots) # occurrences without coordinates are skipped
+      if (length(plots) == 0) {
+        return(plotly::plot_ly() %>% plotly::add_annotations(text = qaNoDesignMsg(result$metadata$pheno), x = 1, y = 1, showarrow = FALSE))
+      }
       
       ncols <- ifelse(length(plots) >= 2, 2, 1)
       out <- plotly::subplot(plots, nrows = ceiling(length(plots)/ncols),
@@ -477,23 +495,16 @@ mod_qaDataExpDesignApp_server <- function(id, data){
         }
         
         # Renombrar columnas de acuerdo con los metadatos
-        idx <- match(names(dtProv), paramsPheno$value)
-        valid <- !is.na(idx)
-        
-        new_names <- names(dtProv)
-        new_names[valid] <- as.character(
-          paramsPheno$parameter[idx[valid]]
-        )
-        names(dtProv) <- make.unique(new_names)
+        dtProv <- qaMapPheno(dtProv, paramsPheno)
         
         # Verificar las columnas necesarias
         required_cols <- c(
-          "environment", "rowDes", "colDes", "designation"
+          "environment", "row", "col", "designation"
         )
         
-        if (!all(required_cols %in% names(dtProv))) {
+        if (!qaHasCoords(paramsPheno) || !all(required_cols %in% names(dtProv))) {
           return(data.frame(
-            Message = "Not found row, column, environment or designation"
+            Message = if(!qaHasCoords(paramsPheno)) qaNoDesignMsg(paramsPheno, sep = " ") else "Environment or designation not found"
           ))
         }
         
@@ -501,7 +512,7 @@ mod_qaDataExpDesignApp_server <- function(id, data){
         
         # Identificar conflictos en las mismas coordenadas
         conflictos <- dtProv |>
-          dplyr::group_by(environment, rowDes, colDes) |>
+          dplyr::group_by(environment, row, col) |>
           dplyr::summarise(
             n_designation = dplyr::n_distinct(designation),
             designation = paste(
@@ -536,11 +547,12 @@ mod_qaDataExpDesignApp_server <- function(id, data){
       req(input$selEnv) 
       # Obtener la tabla original
       df <- dtFieldTraC()
-      if("environment"%in%colnames(df)){
+      if(is.null(df)){
+        df <- data.frame(Message = "The plot conflicts could not be computed.")
+      }else if("environment"%in%colnames(df)){
         df <- df[df$environment %in% input$selEnv, ]
-      }else{
-        df<-as.data.frame("No conflicts found")
-      }
+        if(nrow(df) == 0) df <- data.frame(Message = "No conflicts found in the selected environment(s).")
+      } # otherwise df already holds a Message (no conflicts / row-col not mapped)
       DT::datatable(df, extensions = 'Buttons',
                     options = list(dom = 'Blfrtip',scrollX = TRUE,buttons = c('copy', 'csv', 'excel', 'pdf', 'print'),
                                    lengthMenu = list(c(10,20,50,-1), c(10,20,50,'All')))
@@ -559,7 +571,7 @@ mod_qaDataExpDesignApp_server <- function(id, data){
       if(nrow(ttQaRaw)!=0){
         nmtr<-ttQaRaw[which(ttQaRaw[,1]=="trait"),2]
         if(length(which(nmtr %in% colnames(mydatat)))>0){
-          traitQaRaw <- unique(nmtr)
+          traitQaRaw <- keepIfKnown(unique(nmtr), keptByMissing(data(), "keepTraits"))
           updateSelectInput(session, "selTrait",choices = traitQaRaw, selected = traitQaRaw[1])
         }
       }
@@ -568,27 +580,22 @@ mod_qaDataExpDesignApp_server <- function(id, data){
     output$plotGridTrait <- plotly::renderPlotly({
       req(data())
       result <- data()
-      coordNames <- result$metadata$pheno[result$metadata$pheno$parameter %in% c("rowDes","colDes"), "value"]
-      rowcol <- length(which(result$metadata$pheno$parameter %in% c("rowDes","colDes")))
-      if (rowcol != 2) {
-        return(plotly::plot_ly() %>% plotly::add_annotations(text = "No row and column information available for this field", x=0.5, y=0.5, showarrow=FALSE))
+      if (!qaHasCoords(result$metadata$pheno)) {
+        return(plotly::plot_ly() %>% plotly::add_annotations(text = qaNoDesignMsg(result$metadata$pheno), x=0.5, y=0.5, showarrow=FALSE))
       }
       
-      pheno <- result$data$pheno
-      pheno <- pheno[, which(!duplicated(colnames(pheno)))]
-      metaPheno <- result$metadata$pheno
-      metaPheno <- metaPheno[metaPheno$parameter != "trait", ]
-      colnames(pheno) <- cgiarBase::replaceValues(colnames(pheno), Search = metaPheno$value, Replace = metaPheno$parameter)
+      req(input$selTrait)
+      pheno <- qaMapPheno(result$data$pheno, result$metadata$pheno)
       pheno$value <- pheno[, input$selTrait]
       
       pheno2 <- pheno %>%
         dplyr::mutate(
-          .r_num = suppressWarnings(as.numeric(as.character(rowDes))),
-          .c_num = suppressWarnings(as.numeric(as.character(colDes)))
+          .r_num = suppressWarnings(as.numeric(as.character(row))),
+          .c_num = suppressWarnings(as.numeric(as.character(col)))
         ) %>%
         dplyr::mutate(
-          .r_num = ifelse(is.na(.r_num), as.numeric(as.factor(rowDes)), .r_num),
-          .c_num = ifelse(is.na(.c_num), as.numeric(as.factor(colDes)), .c_num)
+          .r_num = ifelse(is.na(.r_num), as.numeric(as.factor(row)), .r_num),
+          .c_num = ifelse(is.na(.c_num), as.numeric(as.factor(col)), .c_num)
         ) %>%
         dplyr::filter(!is.na(.r_num) & !is.na(.c_num))
       
@@ -804,7 +811,7 @@ mod_qaDataExpDesignApp_server <- function(id, data){
       dtQaRaw1 <- as.data.frame(dtQaRaw1$metadata$pheno)
       colnames(mydata2) <- cgiarBase::replaceValues(colnames(mydata2), Search = dtQaRaw1$value, Replace = dtQaRaw1$parameter )
       if("environment" %in% colnames(mydata2)){
-        EnvQaRaw1 <- unique(mydata2[,"environment"])
+        EnvQaRaw1 <- keepIfKnown(unique(mydata2[,"environment"]), keptByMissing(data(), "keepEnvironments"))
         updateSelectInput(session,"balselEnv",choices = sort(EnvQaRaw1), selected = sort(EnvQaRaw1))
       }
     })
@@ -1158,9 +1165,7 @@ mod_qaDataExpDesignApp_server <- function(id, data){
       # exclude trait rows from the mapping: every trait maps to the parameter
       # "trait", which would create several duplicated "trait" columns and break
       # the downstream dplyr/tibble operations. Only design columns are renamed.
-      mapParams <- paramsPheno[paramsPheno$parameter != "trait", , drop = FALSE]
-      mydata <- as.data.frame(object$data$pheno)
-      colnames(mydata) <- cgiarBase::replaceValues(colnames(mydata), Search = mapParams$value, Replace = mapParams$parameter)
+      mydata <- qaMapPheno(object$data$pheno, paramsPheno)
 
       reasons <- list()
       addReason <- function(envs, r){
@@ -1171,9 +1176,9 @@ mod_qaDataExpDesignApp_server <- function(id, data){
       envs <- unique(as.character(mydata$environment))
 
       # 1) Plot conflicts: same environment/row/col holds more than one designation
-      if(all(c("rowDes","colDes","designation") %in% colnames(mydata))){
+      if(qaHasCoords(paramsPheno) && all(c("row","col","designation") %in% colnames(mydata))){
         conf <- mydata |>
-          dplyr::group_by(environment, rowDes, colDes) |>
+          dplyr::group_by(environment, row, col) |>
           dplyr::summarise(n = dplyr::n_distinct(designation), .groups = "drop") |>
           dplyr::filter(n > 1)
         if(nrow(conf) > 0) addReason(unique(conf$environment), "Plot conflict")
@@ -1296,107 +1301,112 @@ mod_qaDataExpDesignApp_server <- function(id, data){
     ##Tag results
     ################
     outExp <- eventReactive(input$runFieldClean, {
-      
       if(is.null(data())){
-        cat( "Please retrieve or load your phenotypic data using the 'Data Retrieval' tab.")
-      }else{ # data is there
-        ## pheno check
-        shinybusy::show_modal_spinner('fading-circle', text = 'Processing...')
-        available <- data()$metadata$pheno[data()$metadata$pheno$parameter %in% c("rowDes","colDes","iBlock","rep"), "value"]
-        available <- setdiff(available,"")
-        if( length(available) == 0 ){
-          shinyWidgets::show_alert(
-            inputId = ns("statusConflicts"),
-            #text = HTML(cmod),
-            title = "Experimental design factors not found",
-            type= "info",
-            html= TRUE
-          )
-        }
-          object <- data()
-          result <- buildExpDesignResult(object, dropDf=x$df, connThreshold=as.numeric(input$ConThr))
-          conftab <- dtFieldTraC()
-          cmod=c()
-          if(c("\"No conflicts found\"")%in%names(conftab)){
-              cmod<-paste("<font color=\"#008000\"><b>","No conflicts found", "</b></font>")
-          }else{
-              nenvconf<-unique(conftab$environment)
-              for (x in 1:length(nenvconf)){
-                cmod[x]<-paste("<font color=\"#FF0000\"><b>", nenvconf[x], "</b></font>", " have conflicts.")
-              }
-            }
-          
-          aid <- result$status$analysisId[length(result$status$analysisId)]
-          if("analysisIdName" %in% colnames(result$status)){result$status$analysisIdName[nrow(result$status)] <- input$analysisIdName}
-          data(result)
-          # persist the shared object (carries qaMissing + qaConsistency + qaExpDesign)
-          # so the combined dashboard report can be rendered and downloaded.
-          # tempdir() is always writable and stable within the R session, which the
-          # app working directory may not be (e.g. inside a container).
-          #try({
-          #  save(result, file = file.path(tempdir(), "resultQaPhenoDashboard.RData"))
-          #}, silent = TRUE)
-          #cat(paste("QA Exp Design step with id:",as.POSIXct( aid, origin="1970-01-01", tz="GMT"),"saved."))
-          output$outExp2 <- renderPrint({
-            cat(paste("QA Exp Design step with id:",as.POSIXct( aid, origin="1970-01-01", tz="GMT"),"saved."))
-          })
-        
-        updateTabsetPanel(session, "tabsMain", selected = "outputTabs")
-        shinybusy::remove_modal_spinner()
-        
-        if(!inherits(result,"try-error")) { # if all goes well in the run
-          # ## Report tab
-          output$reportQaPheno <- renderUI({
-            HTML(markdown::markdownToHTML(knitr::knit(system.file("rmd","reportQaPhenoDashboard.Rmd",package="bioflow"), quiet = TRUE), fragment.only=TRUE))
-          })
-          
-          output$downloadReportQaPheno <- downloadHandler(
-            filename = function() {
-              paste(paste0('qaPheno_dashboard_',gsub("-", "", as.integer(Sys.time()))), sep = '.', switch(
-                "HTML", PDF = 'pdf', HTML = 'html', Word = 'docx'
-              ))
-            },
-            content = function(file) {
-              shinybusy::show_modal_spinner(spin = "fading-circle", text = "Generating Report...")
-              
-              src <- normalizePath(system.file("rmd","reportQaPhenoDashboard.Rmd",package="bioflow"))
-              
-              # temporarily switch to the temp dir, in case you do not have write
-              # permission to the current working directory. The data object was
-              # already saved to tempdir() by the run step, and the report looks it
-              # up there, so no extra copy of the .RData is needed.
-              owd <- setwd(tempdir())
-              on.exit(setwd(owd))
-              
-              file.copy(src, 'report.Rmd', overwrite = TRUE)
-              
-              out <- rmarkdown::render('report.Rmd', params = list(toDownload=TRUE),switch(
-                "HTML",
-                HTML = rmdformats::robobook(toc_depth = 4)
-                # HTML = rmarkdown::html_document()
-              ))
-              
-              # wait for it to land on disk (safety‐net)
-              wait.time <- 0
-              while (!file.exists(out) && wait.time < 60) {
-                Sys.sleep(1); wait.time <- wait.time + 1
-              }
-              
-              file.rename(out, file)
-              shinybusy::remove_modal_spinner()
-            }
-          )
-          
-          output$outExp2 <- renderPrint({
-            aid <- data()$status$analysisId[length(data()$status$analysisId)]
-            cat(paste("QA step with id:",as.POSIXct( aid, origin="1970-01-01", tz="GMT"),"for trait",paste(input$traitOutqPhenoMultiple, collapse = ", "),"saved. Now you can proceed to perform detection of outlier by residuals."))
-          })
-          
-        }else{ hideAll$clearAll <- TRUE}
-        
-        hideAll$clearAll <- FALSE
+        cat("Please retrieve or load your phenotypic data using the 'Data Retrieval' tab.")
+        return(invisible())
       }
+      object <- data()
+      params <- as.data.frame(object$metadata$pheno)
+      shinybusy::show_modal_spinner('fading-circle', text = 'Processing...')
+      on.exit(shinybusy::remove_modal_spinner(), add = TRUE)
+
+      # which checks can be performed with the mapped columns
+      hasDes <- qaHasCoords(params)                                   # plot conflicts
+      hasBR  <- any(c("iBlock", "rep") %in% params$parameter)         # block / rep balance
+      envs   <- qaMapPheno(object$data$pheno, params)$environment
+      nEnv   <- length(unique(envs[!is.na(envs)]))                    # connectivity
+      thr    <- suppressWarnings(as.numeric(input$ConThr)); if(length(thr) == 0 || is.na(thr)) thr <- 30
+
+      # environments flagged (and why) + the updated object
+      reasons <- tryCatch(detectEnvIssues(object, x$df, thr), error = function(e) e)
+      result  <- if(inherits(reasons, "error")) reasons else
+        tryCatch(buildExpDesignResult(object, dropDf = x$df, connThreshold = thr), error = function(e) e)
+      if(inherits(result, "error")){
+        err <- conditionMessage(result)
+        shinyWidgets::show_alert(title = "Experimental design QA failed", text = err, type = "error")
+        output$outExp2 <- renderPrint(cat("Experimental design QA failed:", err))
+        cat("Experimental design QA failed:", err)
+        return(invisible())
+      }
+
+      aid <- result$status$analysisId[nrow(result$status)]
+      if("analysisIdName" %in% colnames(result$status)){result$status$analysisIdName[nrow(result$status)] <- input$analysisIdName}
+      data(result)
+
+      # summary for the user: what was flagged and which checks were done / skipped
+      stampTxt <- as.character(as.POSIXct(aid, origin = "1970-01-01", tz = "GMT"))
+      chk <- function(ok, yes, no) tags$li(style = paste0("color:", if(isTRUE(ok)) "#2e7d32" else "#888888"),
+                                          if(isTRUE(ok)) yes else no)
+      checks <- tags$ul(style = "text-align:left;",
+                        chk(hasDes, "Plot conflicts (field coordinates row/col): checked",
+                            "Plot conflicts: skipped (field coordinates 'row'/'col' not mapped)"),
+                        chk(hasBR, "Block / replication balance: checked",
+                            "Block / replication balance: skipped ('rep'/'iBlock' not mapped)"),
+                        chk(nEnv > 1, paste0("Connectivity between environments (threshold ", thr, "%): checked"),
+                            "Connectivity: skipped (only one environment)"))
+      flagged <- if(length(reasons) == 0){
+        tags$p(style = "color:#2e7d32; font-weight:bold;", "No environment was flagged.")
+      }else{
+        tags$div(tags$p(style = "color:#c62828; font-weight:bold;",
+                        paste(length(reasons), "environment(s) flagged and excluded from the next analyses:")),
+                 tags$ul(style = "text-align:left;",
+                         lapply(names(reasons), function(e) tags$li(strong(e), ": ", paste(reasons[[e]], collapse = ", ")))))
+      }
+      shinyWidgets::show_alert(
+        title = "Experimental design QA saved",
+        type  = if(length(reasons) == 0) "success" else "warning",
+        html  = TRUE,
+        text  = tags$div(flagged, tags$p(strong("Checks performed:")), checks, tags$p(paste("Stamp:", stampTxt)))
+      )
+      msg <- paste0("QA Experimental design step with id: ", stampTxt, " saved. ",
+                    if(length(reasons) == 0) "No environment was flagged." else
+                      paste0("Flagged environments: ", paste(names(reasons), collapse = ", "), "."),
+                    " You can now continue to the Model-Based QA/QC.")
+      output$outExp2 <- renderPrint(cat(msg))
+      cat(msg)
+      updateTabsetPanel(session, "tabsMain", selected = "outputTabs")
+
+          # ## Report tab
+      output$reportQaPheno <- renderUI({
+        HTML(markdown::markdownToHTML(knitr::knit(system.file("rmd","reportQaPhenoDashboard.Rmd",package="bioflow"), quiet = TRUE), fragment.only=TRUE))
+      })
       
+      output$downloadReportQaPheno <- downloadHandler(
+        filename = function() {
+          paste(paste0('qaPheno_dashboard_',gsub("-", "", as.integer(Sys.time()))), sep = '.', switch(
+            "HTML", PDF = 'pdf', HTML = 'html', Word = 'docx'
+          ))
+        },
+        content = function(file) {
+          shinybusy::show_modal_spinner(spin = "fading-circle", text = "Generating Report...")
+          
+          src <- normalizePath(system.file("rmd","reportQaPhenoDashboard.Rmd",package="bioflow"))
+          
+          # temporarily switch to the temp dir, in case you do not have write
+          # permission to the current working directory. The data object was
+          # already saved to tempdir() by the run step, and the report looks it
+          # up there, so no extra copy of the .RData is needed.
+          owd <- setwd(tempdir())
+          on.exit(setwd(owd))
+          
+          file.copy(src, 'report.Rmd', overwrite = TRUE)
+          
+          out <- rmarkdown::render('report.Rmd', params = list(toDownload=TRUE),switch(
+            "HTML",
+            HTML = rmdformats::robobook(toc_depth = 4)
+            # HTML = rmarkdown::html_document()
+          ))
+          
+          # wait for it to land on disk (safety‐net)
+          wait.time <- 0
+          while (!file.exists(out) && wait.time < 60) {
+            Sys.sleep(1); wait.time <- wait.time + 1
+          }
+          
+          file.rename(out, file)
+          shinybusy::remove_modal_spinner()
+        }
+      )
     })
     output$outExp <- renderPrint({
       outExp()
